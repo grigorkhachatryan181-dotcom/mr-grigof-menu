@@ -5,7 +5,9 @@
 
 /* ───────── утилиты ───────── */
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
-const inTG = !!(tg && tg.initData);
+// Внутри Telegram ли мы? У приложений, запущенных кнопкой клавиатуры, initData ПУСТОЙ, поэтому одного его мало:
+// смотрим ещё на платформу (вне Telegram она 'unknown') и на «мост» клиента Telegram.
+const inTG = !!(tg && (tg.initData || (tg.platform && tg.platform !== 'unknown') || window.TelegramWebviewProxy));
 const Q = new URLSearchParams(location.search);
 const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const $ = (s, r = document) => r.querySelector(s);
@@ -494,11 +496,19 @@ function submit() {
   const done = $('#done'); done.classList.add('show');
   setTimeout(() => {
     if (inTG) {
-      try { tg.sendData(json); }
-      catch (e) { done.classList.remove('show'); toast('Не вдалося відправити. Спробуйте ще раз'); }
+      try {
+        tg.sendData(json);
+        // Telegram закрывает приложение сразу после sendData. Если окно живо через несколько секунд — отправка не прошла,
+        // и мы честно говорим об этом, а не показываем «успех».
+        setTimeout(() => {
+          done.classList.remove('show');
+          toast('Не вдалося відправити замовлення. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.');
+        }, 6000);
+      } catch (e) { done.classList.remove('show'); toast('Не вдалося відправити. Спробуйте ще раз'); }
     } else {
       console.info('[перегляд у браузері] замовлення:', JSON.parse(json));
-      done.classList.remove('show'); toast('Перегляд у браузері: у Telegram замовлення піде боту ✅');
+      done.classList.remove('show');
+      toast('Перегляд у браузері: у Telegram замовлення піде боту ✅' + (tg ? ` [${tg.platform}]` : ''));
     }
   }, reduce ? 50 : 1200);
 }
