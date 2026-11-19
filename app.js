@@ -1,0 +1,631 @@
+/* Mr.Grigof — мини-приложение меню и заказа. Чистый JS, без сборки и зависимостей.
+   Заказ уходит боту через Telegram.WebApp.sendData: бот сам пересчитывает цены по своему меню. */
+(() => {
+'use strict';
+
+/* ───────── утилиты ───────── */
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+const inTG = !!(tg && tg.initData);
+const Q = new URLSearchParams(location.search);
+const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const money = n => `${n} ₴`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const MAX_QTY = 50;
+const plural = (n, f) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : (a >= 2 && a <= 4 && (b < 12 || b > 14) ? f[1] : f[2]); };
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('mg:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('mg:' + k, JSON.stringify(v)); } catch (e) { /* хранилище недоступно — не страшно */ } },
+};
+const haptic = (k = 'light') => {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (k === 'success' || k === 'error' || k === 'warning') tg.HapticFeedback.notificationOccurred(k);
+    else tg.HapticFeedback.impactOccurred(k);
+  } catch (e) { /* ignore */ }
+};
+
+const SVG = (d, w = 18, sw = 2.4) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  plus: SVG('<path d="M12 5v14M5 12h14"/>', 18, 2.7),
+  minus: SVG('<path d="M5 12h14"/>', 18, 2.7),
+  x: SVG('<path d="M6 6l12 12M18 6 6 18"/>', 18, 2.4),
+  back: SVG('<path d="M15 5l-7 7 7 7"/>', 20, 2.4),
+};
+
+/* ───────── параметры запуска (их задаёт бот в ссылке кнопки) ───────── */
+const PAY = (Q.get('pm') || 'cash').split(',').filter(x => ['cash', 'card', 'online'].includes(x));
+if (!PAY.length) PAY.push('cash');
+const PAY_LABEL = { cash: '💵 Готівка', card: '💳 Переказ на картку', online: '💳 Онлайн' };
+
+/* ───────── состояние ───────── */
+const S = {
+  menu: null,
+  cart: store.get('cart', {}),
+  form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0 }, store.get('form', {})),
+  sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
+};
+S.form.cash = 0;
+if (!PAY.includes(S.form.pay)) S.form.pay = PAY[0];
+
+// бот присылает в ссылке номер последнего заказа: если он новый — кошик уже оформлен, очищаем
+const orderToken = Number(Q.get('o') || 0);
+if (orderToken > store.get('lastOrder', 0)) { S.cart = {}; store.set('cart', {}); store.set('lastOrder', orderToken); }
+
+/* ───────── Telegram и тема ───────── */
+function applyTheme() {
+  const forced = Q.get('theme');
+  const t = forced || (tg && tg.colorScheme) || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+  const col = t === 'light' ? '#fff6ed' : '#0d0908';
+  try { if (tg) { tg.setHeaderColor && tg.setHeaderColor(col); tg.setBackgroundColor && tg.setBackgroundColor(col); } } catch (e) { /* старая версия */ }
+}
+function initTelegram() {
+  if (!tg) return;
+  try { tg.ready(); tg.expand(); } catch (e) { /* ignore */ }
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) { /* ignore */ }
+  try { tg.onEvent('themeChanged', applyTheme); } catch (e) { /* ignore */ }
+  try { tg.BackButton.onClick(onBack); } catch (e) { /* ignore */ }
+}
+
+/* ───────── меню: загрузка и данные ───────── */
+async function loadMenu() {
+  const r = await fetch('menu.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('menu.json: ' + r.status);
+  return r.json();
+}
+function splitTitle(t) {
+  const m = String(t).match(/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*(.*)$/u);
+  return m ? { emoji: m[1], name: m[2] } : { emoji: '🍽', name: String(t) };
+}
+function pruneCart() {
+  for (const id of Object.keys(S.cart)) {
+    const q = Number(S.cart[id]);
+    if (!S.menu.items[id] || !(q > 0)) delete S.cart[id]; else S.cart[id] = clamp(Math.floor(q), 1, MAX_QTY);
+  }
+  store.set('cart', S.cart);
+}
+function totals() {
+  let n = 0, sum = 0;
+  for (const [id, q] of Object.entries(S.cart)) { const it = S.menu.items[id]; if (it) { n += q; sum += it.price * q; } }
+  return { n, sum };
+}
+function kyivHour() {
+  try { return Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Kyiv' }).format(new Date())) % 24; }
+  catch (e) { return new Date().getHours(); }
+}
+function isOpen() {
+  if (Q.get('open') === '1') return true;   // служебные параметры для проверки вида в браузере
+  if (Q.get('open') === '0') return false;
+  const [a, b] = S.menu.delivery.order_hours; const h = kyivHour();
+  return h >= a && h < b;
+}
+const hh = n => String(n).padStart(2, '0') + ':00';
+
+/* ───────── отрисовка страницы ───────── */
+function qtyHTML(id, size = '') {
+  const n = S.cart[id] || 0;
+  return `<div class="qty${n ? ' has' : ''}${size ? ' ' + size : ''}" data-id="${id}">
+    <button class="qb minus" data-d="-1" aria-label="Менше" tabindex="${n ? 0 : -1}">${I.minus}</button>
+    <span class="qn" aria-live="polite">${n || ''}</span>
+    <button class="qb plus" data-d="1" aria-label="Додати">${I.plus}</button>
+  </div>`;
+}
+function cardHTML(it, emoji) {
+  return `<article class="card${S.cart[it.id] ? ' picked' : ''}" data-id="${it.id}">
+    <div class="pw">
+      <button class="ph" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span><img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async"></button>
+      ${qtyHTML(it.id)}
+    </div>
+    <div class="cb">
+      <h3 data-open="${it.id}">${esc(it.name)}</h3>
+      <p class="desc">${esc(it.description)}</p>
+      <div class="row"><span class="price">${money(it.price)}</span></div>
+    </div>
+  </article>`;
+}
+function renderChips() {
+  const d = S.menu.delivery, open = isOpen(), [a, b] = d.order_hours;
+  const street = String(S.menu.cafe.address).replace(/^Одеса,\s*/, '');
+  $('#chips').innerHTML =
+    `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${open ? `Приймаємо до ${hh(b)}` : `Зачинено · відкриємося о ${hh(a)}`}</span>` +
+    `<span class="chip">🛵 <b>${esc(d.delivery_time)}</b></span>` +
+    `<span class="chip">📍 ${esc(street)}</span>`;
+}
+function renderMenu() {
+  const m = S.menu;
+  $('#cats').innerHTML = m.categories.map(c => {
+    const t = splitTitle(c.title);
+    return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span>${esc(t.name)}</button>`;
+  }).join('');
+  $('#menu').innerHTML = m.categories.map(c => {
+    const t = splitTitle(c.title);
+    const ids = c.items.filter(id => m.items[id]);
+    return `<section class="sec" id="sec-${c.id}" data-cat="${c.id}">
+      <h2><span class="se">${t.emoji}</span>${esc(t.name)}<small>${ids.length} ${plural(ids.length, ['страва', 'страви', 'страв'])}</small></h2>
+      <div class="grid">${ids.map(id => cardHTML(m.items[id], t.emoji)).join('')}</div>
+    </section>`;
+  }).join('');
+  observeCards();
+}
+function renderFoot() {
+  const c = S.menu.cafe;
+  $('#foot').innerHTML = `<div class="foot-card"><b>${esc(c.name)}</b>
+    <p>📍 ${esc(c.address)}</p>
+    <p>${c.phones.map(p => `<a href="tel:${esc(p.replace(/\s/g, ''))}">📞 ${esc(p)}</a>`).join('<br>')}</p>
+    <p>🛵 Доставка: ${esc(S.menu.delivery.delivery_hours)}</p></div>`;
+}
+
+/* появление карточек и «шпион» активной категории */
+let cardIO = null;
+function observeCards() {
+  const cards = $$('.card');
+  if (reduce || !('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('in')); return; }
+  cardIO = new IntersectionObserver(entries => {
+    let k = 0;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.style.transitionDelay = Math.min(k++, 6) * 50 + 'ms';
+      e.target.classList.add('in');
+      cardIO.unobserve(e.target);
+    });
+  }, { threshold: 0.06 });
+  cards.forEach(c => cardIO.observe(c));
+}
+function setActive(id) {
+  if (S.cat === id) return;
+  S.cat = id;
+  const bar = $('#cats');
+  $$('.pill', bar).forEach(p => {
+    const on = p.dataset.cat === id;
+    p.classList.toggle('on', on);
+    if (on) bar.scrollTo({ left: p.offsetLeft - (bar.clientWidth - p.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  });
+}
+function onScroll() {
+  const secs = $$('.sec').filter(s => !s.hidden);
+  if (!secs.length) return;
+  let cur = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top <= 130) cur = s;
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
+  setActive(cur.dataset.cat);
+}
+
+/* ───────── корзина: изменения и анимации ───────── */
+function change(id, d, src) {
+  const cur = S.cart[id] || 0, next = clamp(cur + d, 0, MAX_QTY);
+  if (next === cur) { if (d > 0) toast(`Максимум ${MAX_QTY} шт.`); return; }
+  if (next) S.cart[id] = next; else delete S.cart[id];
+  store.set('cart', S.cart);
+  haptic('light');
+  syncQty(id);
+  updateBar(d > 0);
+  if (d > 0 && src) fly(src);
+  if (S.sheet === 'cart') cartChanged(id, next);
+  if (S.sheet === 'dish' && S.dishId === id) {
+    const box = $('#dishBottom'); // обновляем только нижнюю часть, чтобы фото не мигало
+    if (box) box.innerHTML = dishBottomHTML(S.menu.items[id], next);
+  }
+}
+function syncQty(id) {
+  const n = S.cart[id] || 0;
+  $$(`.qty[data-id="${id}"]`).forEach(el => {
+    el.classList.toggle('has', n > 0);
+    const out = $('.qn', el), txt = n ? String(n) : '';
+    if (out.textContent !== txt) { out.textContent = txt; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop'); }
+    $('.minus', el).tabIndex = n ? 0 : -1;
+  });
+  $$(`.card[data-id="${id}"]`).forEach(c => c.classList.toggle('picked', n > 0));
+}
+function tween(el, from, to) {
+  cancelAnimationFrame(el._raf);
+  if (reduce || from === to) { el.textContent = money(to); return; }
+  const t0 = performance.now(), dur = 420;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = money(Math.round(from + (to - from) * e));
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function updateBar(animate) {
+  const { n, sum } = totals();
+  $('#cartbar').classList.toggle('show', n > 0);
+  $('#cbN').textContent = n;
+  tween($('#cbSum'), S.shownSum, sum); S.shownSum = sum;
+  if (animate && !reduce) { const ico = $('#cbIco'); ico.classList.remove('bump'); void ico.offsetWidth; ico.classList.add('bump'); }
+}
+function fly(src) {
+  if (reduce) return;
+  const bar = $('#cartbar'), wrapEl = bar.parentElement, wrap = wrapEl.getBoundingClientRect();
+  const a = src.getBoundingClientRect();
+  const pb = parseFloat(getComputedStyle(wrapEl).paddingBottom) || 12; // нижний отступ контейнера (с учётом «чёлки»)
+  const tx = wrap.left + bar.offsetLeft + 33, ty = wrap.bottom - pb - bar.offsetHeight / 2;
+  const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+  const dot = document.createElement('i');
+  dot.className = 'fly'; dot.style.left = sx - 9 + 'px'; dot.style.top = sy - 9 + 'px';
+  document.body.appendChild(dot);
+  const dx = tx - sx, dy = ty - sy;
+  const anim = dot.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(1.2)`, opacity: 1, offset: 0.45 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.3)`, opacity: 0.3 },
+  ], { duration: 650, easing: 'cubic-bezier(.45,.05,.4,1)' });
+  anim.onfinish = () => dot.remove();
+}
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ───────── шторка ───────── */
+function openSheet(kind) {
+  S.sheet = kind;
+  renderSheet(0);
+  document.body.classList.add('sheet-open');
+  $('#overlay').classList.add('open'); $('#sheet').classList.add('open');
+  try { tg && tg.BackButton.show(); } catch (e) { /* ignore */ }
+}
+function closeSheet() {
+  if (!S.sheet) return;
+  S.sheet = null;
+  $('#overlay').classList.remove('open'); $('#sheet').classList.remove('open');
+  document.body.classList.remove('sheet-open');
+  try { tg && tg.BackButton.hide(); } catch (e) { /* ignore */ }
+  setTimeout(() => { if (!S.sheet) $('#sheetBody').innerHTML = ''; }, 560);
+}
+function onBack() { if (S.sheet === 'cart' && S.step === 'form') goStep('cart', -1); else closeSheet(); }
+function goStep(step, dir) { S.step = step; S.tried = false; renderSheet(dir); }
+function renderSheet(dir) {
+  const body = $('#sheetBody');
+  if (S.sheet === 'dish') body.innerHTML = dishHTML();
+  else if (S.step === 'form') body.innerHTML = formHTML();
+  else body.innerHTML = cartHTML();
+  if (dir) { const p = $('.sh-body', body); if (p) p.classList.add(dir > 0 ? 'pane-r' : 'pane-l'); }
+  if (S.sheet === 'cart' && S.step === 'form') syncForm();
+}
+const head = (title, back) =>
+  `<div class="sh-head">${back ? `<button class="back" data-back aria-label="Назад">${I.back}</button>` : ''}<h2>${title}</h2><button class="x" data-close aria-label="Закрити">${I.x}</button></div>`;
+
+/* карточка блюда */
+function dishHTML() {
+  const it = S.menu.items[S.dishId], n = S.cart[it.id] || 0;
+  const cat = S.menu.categories.find(c => c.items.includes(it.id));
+  const emoji = cat ? splitTitle(cat.title).emoji : '🍽';
+  return `<div class="sh-body dish">
+    <div class="dh"><span class="ph-fb">${emoji}</span><img src="${esc(it.photo)}" alt="${esc(it.name)}">
+      <button class="x" data-close aria-label="Закрити">${I.x}</button></div>
+    <h2>${esc(it.name)}</h2>
+    <p>${esc(it.description)}</p>
+    <div id="dishBottom">${dishBottomHTML(it, n)}</div>
+  </div>`;
+}
+function dishBottomHTML(it, n) {
+  return `<div class="drow"><span class="price">${money(it.price)}</span>${n ? qtyHTML(it.id) : ''}</div>` +
+    (n ? `<button class="cta" data-close>Готово · у кошику ${n} шт. = ${money(it.price * n)}</button>`
+       : `<button class="cta" data-addone="${it.id}">Додати до кошика · ${money(it.price)}</button>`);
+}
+
+/* крок 1: корзина */
+function cartHTML() {
+  const ids = Object.keys(S.cart).filter(id => S.menu.items[id]);
+  if (!ids.length) {
+    return head('Кошик') + `<div class="sh-body"><div class="empty-cart"><div class="big">🛒</div><b>Кошик порожній</b>
+      <p>Додайте щось смачненьке з меню 😋</p><button class="cta" data-close>До меню</button></div></div>`;
+  }
+  const rows = ids.map(id => {
+    const it = S.menu.items[id], n = S.cart[id];
+    return `<div class="line" data-id="${id}"><div class="lt"><img src="${esc(it.photo)}" alt="" loading="lazy"></div>
+      <div class="li"><b>${esc(it.name)}</b><span><i data-ls="${id}">${money(it.price * n)}</i> · ${money(it.price)} / шт.</span></div>${qtyHTML(id, 'sm')}</div>`;
+  }).join('');
+  const { sum } = totals();
+  const open = isOpen();
+  return head('🛒 Ваш кошик') + `<div class="sh-body">
+    <div class="lines">${rows}</div>
+    <div class="sumbox"><div class="sr t"><span>Разом</span><span data-sum>${money(sum)}</span></div>
+      <div class="sr"><span>Доставку врахуємо на наступному кроці</span></div></div>
+    ${open ? '' : `<div class="note">🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}.</div>`}
+    <button class="cta" data-next ${open ? '' : 'disabled'}>Оформити замовлення · <span data-sum>${money(sum)}</span></button>
+  </div>`;
+}
+function cartChanged(id, next) {
+  const row = $(`.line[data-id="${id}"]`);
+  const { n, sum } = totals();
+  $$('[data-sum]').forEach(el => { el.textContent = money(sum); });
+  if (row) {
+    const it = S.menu.items[id];
+    const ls = $(`[data-ls="${id}"]`); if (ls) ls.textContent = money(it.price * next);
+    if (next === 0) {
+      row.classList.add('out');
+      setTimeout(() => { if (S.sheet === 'cart' && S.step === 'cart') { if (!n) renderSheet(0); else row.remove(); } }, 260);
+    }
+  }
+}
+
+/* крок 2: оформление */
+function normPhone(raw) {
+  let d = String(raw).replace(/\D/g, '');
+  if (d.length === 10 && d.startsWith('0')) d = '38' + d;
+  else if (d.length === 9) d = '380' + d;
+  if (d.length === 12 && d.startsWith('380')) return '+' + d;
+  if (d.length >= 10 && d.length <= 15 && String(raw).trim().startsWith('+')) return '+' + d;
+  return null;
+}
+function fmtPhone(p) { return /^\+380\d{9}$/.test(p) ? `+38 0${p.slice(4, 6)} ${p.slice(6, 9)} ${p.slice(9, 11)} ${p.slice(11)}` : p; }
+function formTotals() {
+  const f = S.form, sub = totals().sum;
+  const zone = f.type === 'delivery' ? S.menu.delivery.zones.find(z => z.id === f.zone) || null : null;
+  const fee = f.type === 'pickup' ? 0 : (zone ? zone.fee : undefined); // undefined — район не выбран, null — цену уточнит оператор
+  const known = fee !== undefined && fee !== null;
+  return { sub, zone, fee, known, total: sub + (known ? fee : 0) };
+}
+function seg(id, items, active) {
+  const i = Math.max(0, items.findIndex(x => x[0] === active));
+  return `<div class="seg" id="${id}" style="--n:${items.length};--i:${i}"><i class="thumb"></i>${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === active ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+}
+function formHTML() {
+  const f = S.form, d = S.menu.delivery;
+  const zones = d.zones.map(z => `<button type="button" class="zone" data-zone="${z.id}"><span class="rd"></span><span class="zt">${esc(z.title)}</span>
+      <small>${z.fee === null ? 'ціну уточнить оператор' : '+' + money(z.fee)}</small></button>`).join('');
+  const payBlock = PAY.length > 1
+    ? seg('segPay', PAY.map(p => [p, PAY_LABEL[p]]), f.pay)
+    : `<div class="note" style="margin-top:0">${PAY_LABEL[PAY[0]]} — кур'єру або при самовивозі</div>`;
+  return head('Оформлення', true) + `<div class="sh-body">
+    ${seg('segType', [['delivery', '🚚 Доставка'], ['pickup', '🛍 Самовивіз']], f.type)}
+
+    <div class="fold" id="foldDelivery"><div>
+      <label class="lbl">Район</label><div class="zones" id="zones">${zones}</div><div class="ferr" data-err="zone"></div>
+      <label class="lbl" for="fAddr">Адреса</label>
+      <textarea id="fAddr" rows="2" maxlength="200" placeholder="Вулиця, будинок, під'їзд, поверх, квартира" autocomplete="street-address">${esc(f.address)}</textarea>
+      <div class="ferr" data-err="address"></div>
+    </div></div>
+    <div class="fold" id="foldPickup"><div><div class="note">📍 Самовивіз: <b>${esc(S.menu.cafe.address)}</b></div></div></div>
+
+    <label class="lbl" for="fPhone">Телефон</label>
+    <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="098 123 45 67" value="${esc(f.phone)}">
+    <div class="ferr" data-err="phone"></div>
+
+    <label class="lbl" for="fComment">Коментар <small>(необов'язково)</small></label>
+    <input id="fComment" type="text" maxlength="300" placeholder="Без цибулі, код домофону…" value="${esc(f.comment)}">
+
+    <label class="lbl">Оплата</label>
+    ${payBlock}
+    <div class="ferr" data-err="pay"></div>
+    <div class="fold" id="foldCash"><div>
+      <label class="lbl">З якої суми підготувати здачу?</label>
+      <div class="chips2" id="cashChips"></div>
+      <input id="fCash" type="text" inputmode="numeric" placeholder="Інша сума, ₴" autocomplete="off">
+      <div class="hint" id="cashHint"></div><div class="ferr" data-err="cash"></div>
+    </div></div>
+    <div class="fold" id="foldCard"><div><div class="note" id="cardNote"></div></div></div>
+
+    <div class="sumbox" id="sumbox"></div>
+    <div class="ferr" data-err="closed"></div>
+    <button class="cta" id="submit" type="button"></button>
+  </div>`;
+}
+
+function syncForm() {
+  const f = S.form, t = formTotals(), root = $('#sheetBody');
+  // переключатели
+  const setSeg = (id, val, items) => { const el = $('#' + id, root); if (!el) return; const i = Math.max(0, items.indexOf(val)); el.style.setProperty('--i', i); $$('button', el).forEach(b => b.classList.toggle('on', b.dataset.v === val)); };
+  setSeg('segType', f.type, ['delivery', 'pickup']);
+  setSeg('segPay', f.pay, PAY);
+  $('#foldDelivery').classList.toggle('closed', f.type !== 'delivery');
+  $('#foldPickup').classList.toggle('closed', f.type !== 'pickup');
+  $$('.zone', root).forEach(z => z.classList.toggle('on', z.dataset.zone === f.zone));
+  // оплата картой/онлайн недоступна, если цена доставки неизвестна
+  const payBtns = $$('#segPay button', root);
+  payBtns.forEach(b => { b.disabled = b.dataset.v !== 'cash' && !t.known; });
+  if (f.pay !== 'cash' && !t.known) { f.pay = 'cash'; setSeg('segPay', 'cash', PAY); }
+  $('#foldCash').classList.toggle('closed', f.pay !== 'cash');
+  $('#foldCard').classList.toggle('closed', f.pay === 'cash');
+  $('#cardNote').innerHTML = f.pay === 'online'
+    ? '💳 Після підтвердження бот надішле рахунок: оплата через Apple Pay / Google Pay.'
+    : '💳 Після підтвердження бот надішле реквізити картки та суму до оплати.';
+  // здача
+  const chips = [200, 500, 1000, 2000].filter(x => x >= t.total).slice(0, 3);
+  const custom = f.cash > 0 && !chips.includes(f.cash);
+  $('#cashChips').innerHTML = [`<button type="button" class="chip2${f.cash === 0 ? ' on' : ''}" data-cash="0">Без здачі</button>`]
+    .concat(chips.map(c => `<button type="button" class="chip2${f.cash === c ? ' on' : ''}" data-cash="${c}">${c} ₴</button>`)).join('');
+  const inp = $('#fCash'); if (document.activeElement !== inp) inp.value = custom ? String(f.cash) : '';
+  $('#cashHint').innerHTML = f.cash > 0 && t.known && f.cash >= t.total ? `Підготуємо здачу: <b>${money(f.cash - t.total)}</b>` : (f.cash > 0 && !t.known ? 'Здачу порахуємо з урахуванням доставки' : '');
+  // итоги
+  const feeText = f.type === 'pickup' ? 'без доставки' : (t.zone ? (t.fee === null ? 'уточнить оператор' : money(t.fee)) : '— оберіть район');
+  $('#sumbox').innerHTML = `<div class="sr"><span>Страви</span><b>${money(t.sub)}</b></div>
+    <div class="sr"><span>Доставка</span><b>${feeText}</b></div>
+    <div class="sr t"><span>До сплати</span><span>${money(t.total)}${t.known ? '' : ' + доставка'}</span></div>`;
+  const btn = $('#submit'), open = isOpen();
+  btn.disabled = !open || !totals().n;
+  btn.textContent = open ? `Оформити замовлення · ${money(t.total)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
+  if (S.tried) showErrs(validate());
+}
+function validate() {
+  const f = S.form, t = formTotals(), e = {};
+  if (f.type === 'delivery') {
+    if (!f.zone) e.zone = 'Оберіть район доставки';
+    if ((f.address || '').trim().length < 5) e.address = 'Вкажіть вулицю і номер будинку';
+  }
+  if (!normPhone(f.phone || '')) e.phone = 'Введіть номер, наприклад 098 123 45 67';
+  if (f.pay !== 'cash' && !t.known) e.pay = 'Для цього району доступна лише оплата готівкою';
+  if (f.pay === 'cash' && f.cash > 0) {
+    if (f.cash > 50000) e.cash = 'Занадто велика сума';
+    else if (f.cash < t.total) e.cash = `Сума менша за замовлення (${money(t.total)})`;
+  }
+  if (!isOpen()) e.closed = `Замовлення приймаємо щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}`;
+  return e;
+}
+function showErrs(errs) {
+  $$('[data-err]').forEach(el => { el.textContent = errs[el.dataset.err] || ''; });
+  const map = { zone: '#zones', address: '#fAddr', phone: '#fPhone', cash: '#fCash' };
+  Object.entries(map).forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('invalid', !!errs[k]); });
+}
+function saveForm() { const { cash, ...rest } = S.form; store.set('form', rest); }
+function buildPayload() {
+  const f = S.form, phone = normPhone(f.phone);
+  return {
+    v: 1, mv: S.menu.version || '',
+    items: Object.entries(S.cart).filter(([id]) => S.menu.items[id]).map(([id, q]) => [id, q]),
+    type: f.type, zone: f.type === 'delivery' ? f.zone : null,
+    address: f.type === 'delivery' ? f.address.trim() : '',
+    phone, comment: (f.comment || '').trim(),
+    pay: f.pay, cash: f.pay === 'cash' && f.cash > 0 ? f.cash : null,
+  };
+}
+function submit() {
+  S.tried = true;
+  const errs = validate();
+  if (Object.keys(errs).length) {
+    showErrs(errs); haptic('warning');
+    const btn = $('#submit'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+    const first = ['zone', 'address', 'phone', 'pay', 'cash'].find(k => errs[k]);
+    const target = first && $(`[data-err="${first}"]`);
+    if (target) target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    return;
+  }
+  const json = JSON.stringify(buildPayload());
+  if (new TextEncoder().encode(json).length > 3800) { toast('Занадто довга адреса або коментар'); return; }
+  haptic('success');
+  const done = $('#done'); done.classList.add('show');
+  setTimeout(() => {
+    if (inTG) {
+      try { tg.sendData(json); }
+      catch (e) { done.classList.remove('show'); toast('Не вдалося відправити. Спробуйте ще раз'); }
+    } else {
+      console.info('[перегляд у браузері] замовлення:', JSON.parse(json));
+      done.classList.remove('show'); toast('Перегляд у браузері: у Telegram замовлення піде боту ✅');
+    }
+  }, reduce ? 50 : 1200);
+}
+
+/* ───────── обработчики ───────── */
+function bindGlobal() {
+  // загрузка картинок (событие не всплывает — слушаем в фазе захвата)
+  const img = e => {
+    const t = e.target; if (!t || t.tagName !== 'IMG') return;
+    t.classList.add(e.type === 'load' ? 'ok' : 'bad');
+    if (t.parentElement) t.parentElement.classList.add('ld');
+  };
+  document.addEventListener('load', img, true); document.addEventListener('error', img, true);
+
+  document.addEventListener('click', e => {
+    const el = e.target;
+    const qb = el.closest('.qb');
+    if (qb) { change(qb.closest('.qty').dataset.id, Number(qb.dataset.d), qb); return; }
+    const add = el.closest('[data-addone]'); if (add) { change(add.dataset.addone, 1, add); return; }
+    const op = el.closest('[data-open]'); if (op) { S.dishId = op.dataset.open; openSheet('dish'); haptic('light'); return; }
+    const pill = el.closest('.pill');
+    if (pill) { const sec = $('#sec-' + pill.dataset.cat); if (sec) { setActive(pill.dataset.cat); window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - 58, behavior: reduce ? 'auto' : 'smooth' }); haptic('light'); } return; }
+    if (el.closest('[data-close]') || el.id === 'overlay') { closeSheet(); return; }
+    if (el.closest('[data-back]')) { goStep('cart', -1); return; }
+    if (el.closest('[data-next]')) { goStep('form', 1); return; }
+    if (el.closest('#cartbar')) { S.step = 'cart'; openSheet('cart'); haptic('light'); return; }
+    if (el.closest('#searchBtn')) { toggleSearch(); return; }
+    if (el.closest('#submit')) { submit(); return; }
+    const sg = el.closest('.seg button');
+    if (sg && !sg.disabled) {
+      const id = sg.parentElement.id;
+      if (id === 'segType') S.form.type = sg.dataset.v;
+      else if (id === 'segPay') { S.form.pay = sg.dataset.v; if (S.form.pay !== 'cash') S.form.cash = 0; }
+      haptic('light'); saveForm(); syncForm(); return;
+    }
+    const zone = el.closest('[data-zone]'); if (zone) { S.form.zone = zone.dataset.zone; haptic('light'); saveForm(); syncForm(); return; }
+    const cash = el.closest('[data-cash]'); if (cash) { S.form.cash = Number(cash.dataset.cash); haptic('light'); syncForm(); return; }
+  });
+
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'fAddr') S.form.address = t.value;
+    else if (t.id === 'fPhone') S.form.phone = t.value;
+    else if (t.id === 'fComment') S.form.comment = t.value;
+    else if (t.id === 'fCash') S.form.cash = Math.min(Number(t.value.replace(/\D/g, '')) || 0, 999999);
+    else if (t.id === 'q') { filter(t.value); return; }
+    else return;
+    saveForm(); syncForm();
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target.id === 'fPhone') { const p = normPhone(e.target.value); if (p) { e.target.value = fmtPhone(p); S.form.phone = e.target.value; saveForm(); } }
+  });
+  document.addEventListener('focusin', e => {
+    if (e.target.matches && e.target.matches('#sheet input, #sheet textarea')) setTimeout(() => { try { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { /* ignore */ } }, 280);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+  let ticking = false;
+  window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => $('#cats').classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('#sentinel'));
+  }
+
+  // свайп вниз закрывает шторку
+  const sheet = $('#sheet'); let y0 = null, dy = 0;
+  sheet.addEventListener('pointerdown', e => {
+    if (!S.sheet || e.target.closest('button, input, textarea, a')) return;
+    if (!e.target.closest('#grab, .sh-head')) return;
+    y0 = e.clientY; dy = 0; sheet.classList.add('dragging');
+    try { sheet.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  sheet.addEventListener('pointermove', e => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; $('#overlay').style.opacity = String(1 - Math.min(1, dy / 420));
+  });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null; sheet.classList.remove('dragging'); sheet.style.transform = ''; $('#overlay').style.opacity = '';
+    if (dy > 110) closeSheet();
+  };
+  sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+}
+
+function toggleSearch() {
+  const box = $('#search'), open = !box.classList.contains('open');
+  box.classList.toggle('open', open); $('#searchBtn').classList.toggle('on', open);
+  if (open) setTimeout(() => $('#q').focus(), 200); else { $('#q').value = ''; filter(''); }
+}
+function filter(raw) {
+  const q = raw.trim().toLowerCase(); let any = false;
+  $$('.sec').forEach(sec => {
+    let vis = 0;
+    $$('.card', sec).forEach(c => {
+      const it = S.menu.items[c.dataset.id];
+      const hit = !q || (it.name + ' ' + it.description).toLowerCase().includes(q);
+      c.hidden = !hit;
+      if (hit) { vis++; c.classList.add('in'); }
+    });
+    sec.hidden = vis === 0; if (vis) any = true;
+    const cnt = $('small', sec); if (cnt) cnt.textContent = `${vis} ${plural(vis, ['страва', 'страви', 'страв'])}`;
+  });
+  $('#empty').hidden = any;
+}
+
+function spawnEmbers() {
+  if (reduce) return;
+  const box = $('#embers'); let html = '';
+  for (let i = 0; i < 16; i++) {
+    const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+    html += `<i style="--x:${r(2, 98)}%;--s:${r(3, 7)}px;--t:${r(9, 19)}s;--d:-${r(0, 18)}s;--dx:${r(-50, 50)}px"></i>`;
+  }
+  box.innerHTML = html;
+}
+
+/* ───────── запуск ───────── */
+async function init() {
+  applyTheme(); initTelegram(); spawnEmbers(); bindGlobal();
+  try {
+    S.menu = await loadMenu();
+  } catch (e) {
+    $('#menu').innerHTML = `<div class="err-box">😕<b>Не вдалося завантажити меню</b><p>Перевірте інтернет і спробуйте ще раз.</p><button class="cta" onclick="location.reload()">Оновити</button></div>`;
+    return;
+  }
+  pruneCart(); renderChips(); renderMenu(); renderFoot();
+  const first = S.menu.categories[0]; if (first) setActive(first.id);
+  updateBar(false);
+  if (Q.get('view') === 'cart') { S.step = 'cart'; openSheet('cart'); }
+}
+init();
+})();
