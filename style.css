@@ -87,6 +87,25 @@ h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; line
 }
 .icon-btn:active { transform: scale(.9); }
 .icon-btn.on { background: var(--grad); color: #fff; border-color: transparent; }
+.top-actions { display: flex; gap: 8px; flex: none; }
+.top { gap: 10px; }
+.brand, .brand > div { min-width: 0; }
+.brand p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* на узких экранах подпись не переносится на вторую строку */
+@media (max-width: 400px) {
+  .top-actions { gap: 6px; }
+  .top-actions .icon-btn { width: 40px; height: 40px; border-radius: 13px; }
+  .brand p { font-size: 12px; letter-spacing: -.01em; }
+}
+
+/* шторка «Доставка й оплата» */
+.info .icard { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.info .icard:first-child { margin-top: 4px; }
+.ih { margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.irow { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; font-size: 15px; color: var(--muted); }
+.irow b { color: var(--text); font-weight: 700; text-align: right; }
+.ip { margin: 5px 0 0; font-size: 15px; line-height: 1.45; }
+.ip a { color: var(--text); font-weight: 700; text-decoration: none; }
+.foot .cta { margin-top: 12px; }
 
 .search { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease); }
 .search > div { min-height: 0; overflow: hidden; padding: 0 2px; }

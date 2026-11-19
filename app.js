@@ -55,7 +55,11 @@ if (!PAY.includes(S.form.pay)) S.form.pay = PAY[0];
 
 // бот присылает в ссылке номер последнего заказа: если он новый — кошик уже оформлен, очищаем
 const orderToken = Number(Q.get('o') || 0);
-if (orderToken > store.get('lastOrder', 0)) { S.cart = {}; store.set('cart', {}); store.set('lastOrder', orderToken); }
+let justOrdered = 0; // номер заказа, оформленного только что (покажем подтверждение в приложении)
+if (orderToken > store.get('lastOrder', 0)) {
+  if (Object.keys(S.cart).length) justOrdered = orderToken;
+  S.cart = {}; store.set('cart', {}); store.set('lastOrder', orderToken);
+}
 
 /* ───────── Telegram и тема ───────── */
 function applyTheme() {
@@ -158,7 +162,8 @@ function renderFoot() {
   $('#foot').innerHTML = `<div class="foot-card"><b>${esc(c.name)}</b>
     <p>📍 ${esc(c.address)}</p>
     <p>${c.phones.map(p => `<a href="tel:${esc(p.replace(/\s/g, ''))}">📞 ${esc(p)}</a>`).join('<br>')}</p>
-    <p>🛵 Доставка: ${esc(S.menu.delivery.delivery_hours)}</p></div>`;
+    <p>🛵 Доставка: ${esc(S.menu.delivery.delivery_hours)}</p></div>
+    <button class="cta ghost" data-info>ℹ️ Доставка й оплата</button>`;
 }
 
 /* появление карточек и «шпион» активной категории */
@@ -286,6 +291,7 @@ function goStep(step, dir) { S.step = step; S.tried = false; renderSheet(dir); }
 function renderSheet(dir) {
   const body = $('#sheetBody');
   if (S.sheet === 'dish') body.innerHTML = dishHTML();
+  else if (S.sheet === 'info') body.innerHTML = infoHTML();
   else if (S.step === 'form') body.innerHTML = formHTML();
   else body.innerHTML = cartHTML();
   if (dir) { const p = $('.sh-body', body); if (p) p.classList.add(dir > 0 ? 'pane-r' : 'pane-l'); }
@@ -311,6 +317,33 @@ function dishBottomHTML(it, n) {
   return `<div class="drow"><span class="price">${money(it.price)}</span>${n ? qtyHTML(it.id) : ''}</div>` +
     (n ? `<button class="cta" data-close>Готово · у кошику ${n} шт. = ${money(it.price * n)}</button>`
        : `<button class="cta" data-addone="${it.id}">Додати до кошика · ${money(it.price)}</button>`);
+}
+
+/* «Доставка й оплата»: условия и контакты кафе (раньше это были отдельные кнопки в чате) */
+function openLink(url) {
+  try { if (tg && tg.openLink) { tg.openLink(url); return; } } catch (e) { /* ignore */ }
+  window.open(url, '_blank', 'noopener');
+}
+function infoHTML() {
+  const m = S.menu, d = m.delivery, c = m.cafe, [a, b] = d.order_hours;
+  const zones = d.zones.map(z => `<div class="irow"><span>${esc(z.title)}</span><b>${z.fee === null ? 'ціну уточнить оператор' : '+' + money(z.fee)}</b></div>`).join('');
+  const pays = ['💵 Готівка — кур\'єру або при самовивозі (вкажіть, з якої суми підготувати здачу)'];
+  if (PAY.includes('card')) pays.push('💳 Переказ на картку — номер картки й суму побачите в чаті одразу після замовлення');
+  if (PAY.includes('online')) pays.push('💳 Онлайн (Apple Pay / Google Pay) — бот надішле рахунок');
+  const phones = c.phones.map(p => `<p class="ip"><a href="tel:${esc(p.replace(/\s/g, ''))}">📞 ${esc(p)}</a></p>`).join('');
+  const site = /^https?:\/\//.test(c.site || '') ? `<p class="ip"><a href="${esc(c.site)}" data-ext>🌐 ${esc(String(c.site).replace(/^https?:\/\//, ''))}</a></p>` : '';
+  return head('Доставка й оплата') + `<div class="sh-body info">
+    <div class="icard"><div class="ih">⏰ Години</div>
+      <div class="irow"><span>Приймаємо замовлення</span><b>щодня ${hh(a)}–${hh(b)}</b></div>
+      <div class="irow"><span>Доставка</span><b>${esc(d.delivery_hours)}</b></div></div>
+    <div class="icard"><div class="ih">🛵 Доставка</div>
+      <div class="irow"><span>Час</span><b>${esc(d.delivery_time)}</b></div>${zones}
+      <p class="ip">🧳 Привозимо в термосумках</p></div>
+    <div class="icard"><div class="ih">🛍 Самовивіз</div><p class="ip">${esc(c.address)}</p></div>
+    <div class="icard"><div class="ih">💳 Оплата</div>${pays.map(p => `<p class="ip">${esc(p)}</p>`).join('')}</div>
+    <div class="icard"><div class="ih">📞 Контакти</div>${phones}${site}</div>
+    <button class="cta" data-close>Зрозуміло</button>
+  </div>`;
 }
 
 /* крок 1: корзина */
@@ -428,8 +461,8 @@ function syncForm() {
   $('#foldCash').classList.toggle('closed', f.pay !== 'cash');
   $('#foldCard').classList.toggle('closed', f.pay === 'cash');
   $('#cardNote').innerHTML = f.pay === 'online'
-    ? '💳 Після підтвердження бот надішле рахунок: оплата через Apple Pay / Google Pay.'
-    : '💳 Після підтвердження бот надішле реквізити картки та суму до оплати.';
+    ? '💳 Після замовлення бот надішле рахунок: оплата через Apple Pay / Google Pay.'
+    : '💳 Номер картки й суму до оплати побачите в чаті одразу після замовлення.';
   // здача
   const chips = [200, 500, 1000, 2000].filter(x => x >= t.total).slice(0, 3);
   const custom = f.cash > 0 && !chips.includes(f.cash);
@@ -535,6 +568,8 @@ function bindGlobal() {
     if (el.closest('[data-back]')) { goStep('cart', -1); return; }
     if (el.closest('[data-next]')) { goStep('form', 1); return; }
     if (el.closest('#cartbar')) { S.step = 'cart'; openSheet('cart'); haptic('light'); return; }
+    if (el.closest('#infoBtn') || el.closest('[data-info]')) { openSheet('info'); haptic('light'); return; }
+    const ext = el.closest('a[data-ext]'); if (ext) { e.preventDefault(); openLink(ext.href); return; }
     if (el.closest('#searchBtn')) { toggleSearch(); return; }
     if (el.closest('#submit')) { submit(); return; }
     const sg = el.closest('.seg button');
@@ -636,6 +671,8 @@ async function init() {
   const first = S.menu.categories[0]; if (first) setActive(first.id);
   updateBar(false);
   if (Q.get('view') === 'cart') { S.step = 'cart'; openSheet('cart'); }
+  if (Q.get('view') === 'info') openSheet('info');   // служебный параметр: открыть «Доставка й оплата» (для проверки вида)
+  if (justOrdered) setTimeout(() => toast(`✅ Замовлення №${justOrdered} надіслано. Стежте за статусом у чаті`), 500);
 }
 init();
 })();
