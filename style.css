@@ -94,8 +94,14 @@ h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; line
 @media (max-width: 400px) {
   .top-actions { gap: 6px; }
   .top-actions .icon-btn { width: 40px; height: 40px; border-radius: 13px; }
-  .brand p { font-size: 12px; letter-spacing: -.01em; }
+  .brand p { display: none; }   /* на узких экранах подпись уступает место трём кнопкам */
 }
+
+/* кабинет и бонусы */
+button.chip { font: inherit; cursor: pointer; }
+.chip.bonus { color: var(--text); background: var(--grad-soft); border-color: transparent; font-weight: 700; }
+.bignum { display: block; margin: 2px 0 6px; font-size: 38px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hint a { color: var(--text); font-weight: 700; }
 
 /* шторка «Доставка й оплата» */
 .info .icard { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
