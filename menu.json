@@ -10,10 +10,10 @@
  },
  "delivery": {
   "order_hours": [
-   10,
-   22
+   0,
+   24
   ],
-  "delivery_hours": "щодня 11:00–22:00",
+  "delivery_hours": "щодня цілодобово",
   "delivery_time": "45–60 хвилин",
   "zones": [
    {
@@ -1788,5 +1788,5 @@
    "greens"
   ]
  },
- "version": "87bb70f7"
+ "version": "28d70a97"
 }
