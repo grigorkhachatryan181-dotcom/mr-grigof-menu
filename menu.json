@@ -148,7 +148,7 @@
   "p1": {
    "id": "p1",
    "name": "Mr.Grigof",
-   "price": 290,
+   "price": 310,
    "description": "Ковбаса, шинка, маслини, гриби з цибулею, бекон, помідори, сир, білий соус \"MG\"",
    "photo": "https://static.tildacdn.one/tild6262-6331-4466-a365-653032303637/photo.jpg"
   },
@@ -608,5 +608,5 @@
    "photo": "https://static.tildacdn.one/tild3666-3861-4663-a662-373861323434/photo.jpg"
   }
  },
- "version": "50d4f198"
+ "version": "1a850dd1"
 }
