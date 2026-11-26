@@ -1714,7 +1714,7 @@
   "cheese_filling": "сирна начинка"
  },
  "extra_prices": {
-  "default": 10
+  "default": 30
  },
  "extra_sets": {
   "pizza": [
@@ -1788,5 +1788,5 @@
    "greens"
   ]
  },
- "version": "28d70a97"
+ "version": "5be0d7f3"
 }
