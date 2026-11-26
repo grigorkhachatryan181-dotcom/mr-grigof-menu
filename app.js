@@ -329,7 +329,10 @@ function closeSheet() {
   setTimeout(() => { if (!S.sheet) $('#sheetBody').innerHTML = ''; }, 560);
 }
 function onBack() { if (S.sheet === 'cart' && S.step === 'form') goStep('cart', -1); else closeSheet(); }
-function goStep(step, dir) { S.step = step; S.tried = false; renderSheet(dir); }
+function goStep(step, dir) {
+  S.step = step; S.tried = false; renderSheet(dir);
+  if (step === 'form') calcDelivery();   // адреса могла зберегтися з минулого разу
+}
 function renderSheet(dir) {
   const body = $('#sheetBody');
   if (S.sheet === 'dish') body.innerHTML = dishHTML();
@@ -519,17 +522,53 @@ function tariffText() {
   const r = S.menu.delivery.distance;
   return r ? `${money(r.base)} + ${money(r.per_km)} за кожен км` : '';
 }
+/* ── ціна доставки за адресою: рахуємо одразу тут (webapp/delivery.js) ── */
+const quoteKey = () => `${S.form.zone}|${(S.form.address || '').trim()}`;
+const needsQuote = () => !!(S.menu.delivery.distance && window.MGDelivery && S.form.type === 'delivery'
+  && S.menu.delivery.zones.some(z => z.id === S.form.zone));
+// результат для того, що зараз у формі; null — ще не рахували (або адресу чи район змінили)
+const currentQuote = () => (needsQuote() && S.dq && S.dq.key === quoteKey() ? S.dq : null);
+async function calcDelivery() {
+  if (!needsQuote() || (S.form.address || '').trim().length < 5) return;
+  const key = quoteKey();
+  if (S.dq && S.dq.key === key && S.dq.status !== 'error') return;
+  S.dq = { key, status: 'loading' };
+  refreshForm();
+  const result = await window.MGDelivery.quote(S.menu.delivery, S.form.zone, S.form.address);
+  if (!S.dq || S.dq.key !== key) return;   // поки рахували, адресу змінили
+  S.dq = Object.assign({ key }, result);
+  haptic(result.status === 'ok' ? 'success' : 'warning');
+  refreshForm();
+}
+const refreshForm = () => { if (S.sheet === 'cart' && S.step === 'form') syncForm(); };
+function quoteBoxHTML(q) {
+  if (!needsQuote() || (S.form.address || '').trim().length < 5) return '';
+  if (!q) return '<button type="button" class="chip2" data-quote>📍 Порахувати доставку</button>';
+  if (q.status === 'loading') return '<div class="note">⏳ Рахуємо доставку…</div>';
+  if (q.status === 'ok') {
+    return `<div class="note">📍 Доставка: <b>${money(q.fee)}</b> · ${String(q.km.toFixed(1)).replace('.', ',')} км від кафе<br>
+      Карта знайшла: <b>${esc(q.found)}</b>. Перевірте, що це ваша вулиця.${q.approx ? '<br><i>Номера будинку на карті немає: пораховано до вулиці.</i>' : ''}</div>`;
+  }
+  if (q.status === 'outside') return '<div class="note">🚫 <b>За цією адресою ми не доставляємо.</b> Перевірте район і адресу або оберіть самовивіз.</div>';
+  if (q.status === 'unknown') {
+    return `<div class="note">📍 ${q.noHouse ? 'Не бачу номера будинку: напишіть вулицю і номер.' : 'Не вдалося точно знайти цю адресу на карті.'} Можна замовити й так: вартість доставки уточнить оператор.</div>`;
+  }
+  return '<div class="note">📍 Карта зараз не відповідає. Бот порахує доставку після відправки й покаже суму в чаті.</div>';
+}
 function formTotals() {
   const f = S.form, sub = totals().sum;
   const zone = f.type === 'delivery' ? S.menu.delivery.zones.find(z => z.id === f.zone) || null : null;
-  const fee = f.type === 'pickup' ? 0 : (zone ? zone.fee : undefined); // undefined — район не выбран, null — цену уточнит оператор
+  const q = currentQuote(), status = q ? q.status : null;
+  const operator = status === 'unknown';   // адресу порахувати не можна: ціну назве оператор
+  let fee = f.type === 'pickup' ? 0 : (zone ? zone.fee : undefined); // undefined — район не выбран, null — цену уточнит оператор
+  if (status === 'ok') fee = q.fee;
   const known = fee !== undefined && fee !== null;
   const total = sub + (known ? fee : 0);
-  const later = !!(S.menu.delivery.distance && zone && !known);   // район обрано: ціну бот порахує за адресою
+  const later = !!(S.menu.delivery.distance && zone && !known && !operator);   // суми ще немає, але вона буде
   // бонусами можна оплатити лише частину вартості страв, не більше за баланс, і не при онлайн-оплаті
   const cap = BONUS_ON && ACC.reg && BM > 0 && f.pay !== 'online' ? Math.min(ACC.bal, Math.floor(sub * BM / 100)) : 0;
   const bonus = f.useBonus ? cap : 0;
-  return { sub, zone, fee, known, later, total, cap, bonus, payable: total - bonus };   // payable — скільки клієнт платить грошима
+  return { sub, zone, fee, known, later, operator, quote: q, status, total, cap, bonus, payable: total - bonus };   // payable — скільки клієнт платить грошима
 }
 function seg(id, items, active) {
   const i = Math.max(0, items.findIndex(x => x[0] === active));
@@ -550,7 +589,8 @@ function formHTML() {
       <label class="lbl" for="fAddr">Адреса</label>
       <textarea id="fAddr" rows="2" maxlength="200" placeholder="Вулиця, будинок, під'їзд, поверх, квартира" autocomplete="street-address">${esc(f.address)}</textarea>
       <div class="ferr" data-err="address"></div>
-      ${d.distance ? `<div class="hint">📍 Спочатку вулиця й номер будинку: за ними порахуємо доставку (${tariffText()} дорогою від кафе). Точну суму побачите в чаті й підтвердите.</div>` : ''}
+      ${d.distance ? `<div id="dqBox"></div>
+      <div class="hint">Спочатку вулиця й номер будинку: суму доставки порахуємо тут одразу (${tariffText()} дорогою від кафе). Лише вулиця, будинок і район передаються в карти © OpenStreetMap та OSRM.</div>` : ''}
     </div></div>
     <div class="fold" id="foldPickup"><div><div class="note">📍 Самовивіз: <b>${esc(S.menu.cafe.address)}</b></div></div></div>
 
@@ -627,14 +667,16 @@ function syncForm() {
     }
   }
   // итоги
-  const feeText = f.type === 'pickup' ? 'без доставки' : (t.zone ? (t.later ? 'за адресою' : (t.fee === null ? 'уточнить оператор' : money(t.fee))) : '— оберіть район');
+  const feeText = f.type === 'pickup' ? 'без доставки' : (t.zone ? (t.status === 'outside' ? 'не доставляємо' : t.status === 'loading' ? 'рахуємо…' : t.later ? 'за адресою' : (t.operator || t.fee === null ? 'уточнить оператор' : money(t.fee))) : '— оберіть район');
+  const box = $('#dqBox');
+  if (box) { const html = quoteBoxHTML(t.quote); if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; } }
   $('#sumbox').innerHTML = `<div class="sr"><span>Страви</span><b>${money(t.sub)}</b></div>
     <div class="sr"><span>Доставка</span><b>${feeText}</b></div>
     ${t.bonus ? `<div class="sr"><span>🎁 Бонусами</span><b>−${money(t.bonus)}</b></div>` : ''}
     <div class="sr t"><span>До сплати</span><span>${money(t.payable)}${t.known ? '' : ' + доставка'}</span></div>`;
   const btn = $('#submit'), open = isOpen();
   btn.disabled = !open || !totals().n;
-  const label = t.later ? 'Далі: ціна доставки' : 'Оформити замовлення';
+  const label = t.status === 'loading' ? 'Рахуємо доставку…' : t.status === 'error' ? 'Далі: ціна доставки' : 'Оформити замовлення';
   btn.textContent = open ? `${label} · ${money(t.payable)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
   if (S.tried) showErrs(validate());
 }
@@ -645,6 +687,7 @@ function validate() {
     if ((f.address || '').trim().length < 5) e.address = 'Вкажіть вулицю і номер будинку';
   }
   if (!normPhone(f.phone || '')) e.phone = 'Введіть номер, наприклад 098 123 45 67';
+  if (t.status === 'outside') e.address = 'За цією адресою ми не доставляємо';
   if (f.pay !== 'cash' && !t.known && !t.later) e.pay = f.zone ? 'Для цього району доступна лише оплата готівкою' : 'Спочатку оберіть район доставки';
   if (f.pay === 'cash' && f.cash > 0) {
     if (f.cash > 50000) e.cash = 'Занадто велика сума';
@@ -659,6 +702,11 @@ function showErrs(errs) {
   Object.entries(map).forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('invalid', !!errs[k]); });
 }
 function saveForm() { const { cash, useBonus, ...rest } = S.form; store.set('form', rest); }
+function seenFee() {
+  const q = currentQuote();
+  if (!q) return undefined;
+  return q.status === 'ok' ? q.fee : (q.status === 'unknown' ? 'operator' : undefined);
+}
 function buildPayload() {
   const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus;
   return {
@@ -671,11 +719,21 @@ function buildPayload() {
     address: f.type === 'delivery' ? f.address.trim() : '',
     phone, comment: (f.comment || '').trim(),
     pay: f.pay, cash: f.pay === 'cash' && f.cash > 0 ? f.cash : null,
+    seen: seenFee(),   // яку доставку показав застосунок: бот порівняє зі своєю
     bonus: bonus > 0 ? bonus : undefined,   // скільки бонусів списати; бот сам перевірить баланс і правила
   };
 }
 function submit() {
   S.tried = true;
+  if (needsQuote() && (S.form.address || '').trim().length >= 5) {
+    const q = currentQuote();
+    if (!q || q.status === 'loading') {
+      calcDelivery();
+      toast('Рахуємо доставку: перевірте суму й натисніть ще раз');
+      const box = $('#dqBox'); if (box) box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
+  }
   const errs = validate();
   if (Object.keys(errs).length) {
     showErrs(errs); haptic('warning');
@@ -688,7 +746,7 @@ function submit() {
   const json = JSON.stringify(buildPayload());
   if (new TextEncoder().encode(json).length > 3800) { toast('Замовлення завелике: приберіть кілька позицій або скоротіть коментар'); return; }
   haptic('success');
-  const done = $('#done'), confirmInChat = formTotals().later;
+  const done = $('#done'), confirmInChat = formTotals().later;   // true лише коли застосунок не зміг показати суму
   $('b', done).textContent = confirmInChat ? 'Рахуємо доставку…' : 'Відправляємо замовлення…';
   $('span', done).textContent = confirmInChat ? 'Підтвердіть замовлення в чаті з ботом' : 'Ще мить — і воно у боті';
   done.classList.add('show');
@@ -750,7 +808,8 @@ function bindGlobal() {
       else if (id === 'segPay') { S.form.pay = sg.dataset.v; if (S.form.pay !== 'cash') S.form.cash = 0; }
       haptic('light'); saveForm(); syncForm(); return;
     }
-    const zone = el.closest('[data-zone]'); if (zone) { S.form.zone = zone.dataset.zone; haptic('light'); saveForm(); syncForm(); return; }
+    if (el.closest('[data-quote]')) { haptic('light'); calcDelivery(); return; }
+    const zone = el.closest('[data-zone]'); if (zone) { S.form.zone = zone.dataset.zone; haptic('light'); saveForm(); syncForm(); calcDelivery(); return; }
     const cash = el.closest('[data-cash]'); if (cash) { S.form.cash = Number(cash.dataset.cash); haptic('light'); syncForm(); return; }
   });
 
@@ -764,6 +823,7 @@ function bindGlobal() {
     else return;
     saveForm(); syncForm();
   });
+  document.addEventListener('change', e => { if (e.target.id === 'fAddr') calcDelivery(); });
   document.addEventListener('focusout', e => {
     if (e.target.id === 'fPhone') { const p = normPhone(e.target.value); if (p) { e.target.value = fmtPhone(p); S.form.phone = e.target.value; saveForm(); } }
   });
