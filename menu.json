@@ -69,6 +69,12 @@
    "items": [
     "p24",
     "p25",
+    "p75",
+    "p76",
+    "p77",
+    "p78",
+    "p79",
+    "p80",
     "p26",
     "p27",
     "p28",
@@ -103,6 +109,7 @@
     "p45",
     "p46",
     "p47",
+    "p82",
     "p48",
     "p49",
     "p38",
@@ -128,6 +135,7 @@
     "p57",
     "p74",
     "p58",
+    "p81",
     "p59",
     "p60",
     "p40",
@@ -144,6 +152,16 @@
    ]
   },
   {
+   "id": "salads",
+   "title": "🥗 Салати",
+   "items": [
+    "p83",
+    "p84",
+    "p85",
+    "p86"
+   ]
+  },
+  {
    "id": "drinks",
    "title": "🥤 Напої",
    "items": [
@@ -157,149 +175,366 @@
   "p1": {
    "id": "p1",
    "name": "Mr.Grigof",
-   "price": 310,
-   "description": "Ковбаса, шинка, маслини, гриби з цибулею, бекон, помідори, сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild6262-6331-4466-a365-653032303637/photo.jpg"
+   "price": 290,
+   "description": "Червоний соус «MG», ковбаса, шинка, бекон, помідори, гриби, маслини, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild6262-6331-4466-a365-653032303637/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "sausage",
+    "ham",
+    "bacon",
+    "tomato",
+    "mushroom",
+    "olives",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p2": {
    "id": "p2",
    "name": "Маргарита-MG",
    "price": 255,
-   "description": "Червоний соус \"MG\", помідори, печериці, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild6664-6365-4437-b131-373863396134/photo.jpg"
+   "description": "Червоний соус «MG», помідори, гриби, орегано, суміш сирів",
+   "photo": "https://static.tildacdn.one/tild6664-6365-4437-b131-373863396134/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "tomato",
+    "mushroom",
+    "oregano",
+    "cheese_mix"
+   ],
+   "extras": "pizza"
   },
   "p3": {
    "id": "p3",
    "name": "Грецька",
    "price": 265,
-   "description": "Помідори, болгарський перець, маслини, сир \"Фета\", голландський сир, зелень, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3530-3534-4661-a663-306563353961/photo.jpg"
+   "description": "Помідори, болгарський перець, зелень, маслини, сир «Фета», суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3530-3534-4661-a663-306563353961/photo.jpg",
+   "base": [],
+   "parts": [
+    "tomato",
+    "pepper",
+    "greens",
+    "olives",
+    "feta",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p4": {
    "id": "p4",
    "name": "Лючия",
    "price": 270,
-   "description": "Червоний соус \"MG\", ковбаса, шинка, солоні огірки, маслини, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3236-3465-4836-a163-383465326539/photo.jpg"
+   "description": "Червоний соус «MG», ковбаса, шинка, солоні огірки, оливки, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3236-3465-4836-a163-383465326539/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "sausage",
+    "ham",
+    "pickles",
+    "olives_green",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p5": {
    "id": "p5",
    "name": "Маріо",
    "price": 265,
-   "description": "Червоний соус \"MG\", ковбаса, шинка, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3162-3064-4931-a231-353161366334/photo.jpg"
+   "description": "Червоний соус «MG», ковбаса, шинка, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3162-3064-4931-a231-353161366334/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "sausage",
+    "ham",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p6": {
    "id": "p6",
    "name": "Альбіно",
    "price": 270,
-   "description": "Куряче філе, шинка, помідори, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3562-3134-4636-b036-316536623638/photo.jpg"
+   "description": "Куряче філе, шинка, помідори, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3562-3134-4636-b036-316536623638/photo.jpg",
+   "base": [],
+   "parts": [
+    "chicken",
+    "ham",
+    "tomato",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p7": {
    "id": "p7",
    "name": "4 види м'яса",
    "price": 270,
-   "description": "Червоний соус \"MG\", ковбаса, шинка, філе куряче, бекон, голландський сир, болгарський перець, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3865-3732-4665-b964-646431343130/photo.jpg"
+   "description": "Червоний соус «MG», ковбаса, шинка, бекон, куряче філе, болгарський перець, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3865-3732-4665-b964-646431343130/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "sausage",
+    "ham",
+    "bacon",
+    "chicken",
+    "pepper",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p8": {
    "id": "p8",
    "name": "Havana-Гавайська",
    "price": 270,
-   "description": "Червоний соус \"MG\", філе куряче, ананаси, болгарський перець, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3062-3131-4261-a636-666365313561/photo.jpg"
+   "description": "Червоний соус «MG», куряче філе, ананас, болгарський перець, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3062-3131-4261-a636-666365313561/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "chicken",
+    "pineapple",
+    "pepper",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p9": {
    "id": "p9",
    "name": "Венеція",
    "price": 270,
-   "description": "Червоний соус \"MG\", філе куряче, печериці, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild6461-6461-4864-b362-373132626438/MG_Venezia.jpg"
+   "description": "Червоний соус «MG», куряче філе, гриби, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild6461-6461-4864-b362-373132626438/MG_Venezia.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "chicken",
+    "mushroom",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p10": {
    "id": "p10",
    "name": "Вінченцо",
    "price": 270,
-   "description": "Ковбаса, шинка, печериці з цибулею, голландський сир, помідори, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3233-3261-4866-b638-376461393933/Vinchenco.jpg"
+   "description": "Ковбаса, шинка, помідори, гриби, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3233-3261-4866-b638-376461393933/Vinchenco.jpg",
+   "base": [],
+   "parts": [
+    "sausage",
+    "ham",
+    "tomato",
+    "mushroom",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p11": {
    "id": "p11",
    "name": "Чікен Ренч",
    "price": 270,
-   "description": "Червоний соус \"MG\", шинка, філе куряче, помідори, часниковий соус \"Ренч\"",
-   "photo": "https://static.tildacdn.one/tild6635-6637-4433-b935-613430306539/__1.jpg"
+   "description": "Червоний соус «MG», шинка, куряче філе, помідори, часниковий соус «Ренч»",
+   "photo": "https://static.tildacdn.one/tild6635-6637-4433-b935-613430306539/__1.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "ham",
+    "chicken",
+    "tomato",
+    "ranch"
+   ],
+   "extras": "pizza"
   },
   "p12": {
    "id": "p12",
    "name": "Ніжність",
    "price": 270,
-   "description": "Шинка, гриби, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3535-6135-4362-b139-353131393862/photo.jpg"
+   "description": "Червоний соус «MG», шинка, гриби, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3535-6135-4362-b139-353131393862/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "ham",
+    "mushroom",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p13": {
    "id": "p13",
    "name": "Асортито",
    "price": 270,
-   "description": "Червоний соус \"MG\", ковбаса мисливська, ковбаса салямі, печериці, помідори, суміш сирів, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3837-6638-4964-b863-356633366364/photo.jpg"
+   "description": "Червоний соус «MG», мисливська ковбаса, ковбаса салямі, помідори, гриби, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3837-6638-4964-b863-356633366364/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "hunter",
+    "salami",
+    "tomato",
+    "mushroom",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p14": {
    "id": "p14",
    "name": "BBQ",
    "price": 270,
-   "description": "Червоний соус \"MG\", філе куряче, ковбаса мисливська, перець болгарський, цибуля ріпчаста, соус \"Барбекю\"",
-   "photo": "https://static.tildacdn.one/tild3563-3264-4263-a662-376532613432/BBQ.jpg"
+   "description": "Червоний соус «MG», мисливська ковбаса, куряче філе, болгарський перець, червона цибуля, суміш сирів, соус BBQ, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3563-3264-4263-a662-376532613432/BBQ.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "hunter",
+    "chicken",
+    "pepper",
+    "red_onion",
+    "cheese_mix",
+    "bbq",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p15": {
    "id": "p15",
    "name": "Мисливська",
    "price": 270,
-   "description": "Червоний соус \"MG\", мисливська ковбаса, шинка, солоний огірок, помідори, суміш сирів, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/stor3239-3432-4435-a538-653437323537/33313183.png"
+   "description": "Червоний соус «MG», мисливська ковбаса, шинка, солоні огірки, помідори, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/stor3239-3432-4435-a538-653437323537/33313183.png",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "hunter",
+    "ham",
+    "pickles",
+    "tomato",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p16": {
    "id": "p16",
    "name": "Пепероні",
    "price": 270,
-   "description": "Червоний соус \"MG\", пепероні, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3632-3331-4432-b636-306435636361/Peperoni.jpg"
+   "description": "Червоний соус «MG», ковбаса пепероні, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3632-3331-4432-b636-306435636361/Peperoni.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "pepperoni",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p17": {
    "id": "p17",
    "name": "Кінг-Королівська",
    "price": 280,
-   "description": "Ковбаса, бекон, печериці, помідори, болгарський перець, голландський сир, маслини, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3130-6236-4564-a636-613731393236/photo.jpg"
+   "description": "Ковбаса, бекон, помідори, болгарський перець, гриби, маслини, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3130-6236-4564-a636-613731393236/photo.jpg",
+   "base": [],
+   "parts": [
+    "sausage",
+    "bacon",
+    "tomato",
+    "pepper",
+    "mushroom",
+    "olives",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p18": {
    "id": "p18",
    "name": "Цезар",
    "price": 280,
-   "description": "Червоний соус \"MG\", куряче філе, шинка, помідори, помідори черрі, суміш сирів і пармезан, соус Цезар",
-   "photo": "https://static.tildacdn.one/stor3239-3432-4435-a538-653437323537/33313183.png"
+   "description": "Червоний соус «MG», куряче філе, помідори, пекінська капуста, помідори черрі, суміш сирів, сир «Пармезан», соус Цезар",
+   "photo": "https://static.tildacdn.one/stor3239-3432-4435-a538-653437323537/33313183.png",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "chicken",
+    "tomato",
+    "pekin",
+    "cherry",
+    "cheese_mix",
+    "parmesan",
+    "caesar_sauce"
+   ],
+   "extras": "pizza"
   },
   "p19": {
    "id": "p19",
    "name": "Чотири сири",
    "price": 280,
-   "description": "Сир \"Гауда\", сир \"Моцарелла\", сир \"Горгонзола\", сир \"Пармезан\", білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3132-3338-4563-b233-633233343761/4_2.jpg"
+   "description": "Сир «Гауда», сир «Моцарелла», сир «Горгонзола», сир «Пармезан», білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3132-3338-4563-b233-633233343761/4_2.jpg",
+   "base": [],
+   "parts": [
+    "gouda",
+    "mozzarella",
+    "gorgonzola",
+    "parmesan",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p20": {
    "id": "p20",
    "name": "Мафія (закрита)",
    "price": 310,
-   "description": "Червоний соус \"MG\", ковбаса, шинка, куряче філе, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3264-3363-4935-a664-363864313230/Mafia.jpg"
+   "description": "Червоний соус «MG», ковбаса, шинка, куряче філе, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3264-3363-4935-a664-363864313230/Mafia.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "sausage",
+    "ham",
+    "chicken",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p21": {
    "id": "p21",
    "name": "Морська",
    "price": 325,
-   "description": "Червоний соус \"MG\", помідори, морський коктейль, крабові палички, маслини, голландський сир, білий соус \"MG\"",
-   "photo": "https://static.tildacdn.one/tild3235-3063-4339-a161-323030623836/photo.jpg"
+   "description": "Червоний соус «MG», помідори, морський коктейль, крабові палички, маслини, суміш сирів, білий соус «MG»",
+   "photo": "https://static.tildacdn.one/tild3235-3063-4339-a161-323030623836/photo.jpg",
+   "base": [],
+   "parts": [
+    "red_mg",
+    "tomato",
+    "seafood",
+    "crab",
+    "olives",
+    "cheese_mix",
+    "white_mg"
+   ],
+   "extras": "pizza"
   },
   "p22": {
    "id": "p22",
@@ -319,155 +554,438 @@
    "id": "p24",
    "name": "Шаурма з куркою",
    "price": 200,
-   "description": "Філе куряче, картопля, капуста, морква, солоні огірки, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg"
+   "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p25": {
    "id": "p25",
    "name": "Шаурма з телятиною",
    "price": 240,
-   "description": "М'ясо телятини, помідор, перець болгарський, солоні огірки, картопля, зелень, цибулька, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg"
+   "description": "Лаваш, телятина, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p26": {
    "id": "p26",
    "name": "Асорті з куркою",
    "price": 240,
-   "description": "Філе куряче, картопля, капуста, морква, солоні огірки, фірмовий часниковий соус + сир + гриби або подвійний сир",
-   "photo": "https://static.tildacdn.one/tild6264-3232-4331-b361-633938636166/_assorti.jpg"
+   "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус, сир, гриби. Замість грибів можна подвійний сир — напишіть це в коментарі",
+   "photo": "https://static.tildacdn.one/tild6264-3232-4331-b361-633938636166/_assorti.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm",
+    "cheese",
+    "mushroom"
+   ],
+   "extras": "shawarma"
   },
   "p27": {
    "id": "p27",
    "name": "Асорті з телятиною",
    "price": 280,
-   "description": "М'ясо телятини, помідор, перець болгарський, солоні огірки, картопля, зелень, цибулька, фірмовий соус + сир + гриби або подвійний сир",
-   "photo": "https://static.tildacdn.one/tild6264-3232-4331-b361-633938636166/_assorti.jpg"
+   "description": "Лаваш, телятина, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус, сир, гриби. Замість грибів можна подвійний сир — напишіть це в коментарі",
+   "photo": "https://static.tildacdn.one/tild6264-3232-4331-b361-633938636166/_assorti.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm",
+    "cheese",
+    "mushroom"
+   ],
+   "extras": "shawarma"
   },
   "p28": {
    "id": "p28",
    "name": "Велика шаурма з куркою",
    "price": 260,
-   "description": "Подвійна порція курячого філе, картопля, капуста, морква, солоні огірки, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild3437-6635-4563-b237-383135396437/2.JPG"
+   "description": "Лаваш, подвійна порція курячого філе, картопля, капуста, морква, солоні огірки, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3437-6635-4563-b237-383135396437/2.JPG",
+   "base": [
+    "lavash",
+    "chicken_x2"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p29": {
    "id": "p29",
    "name": "Велика шаурма з телятиною",
    "price": 300,
-   "description": "Подвійна порція м'яса телятини, помідор, болгарський перець, солоні огірки, картопля, зелень, цибулька, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild3437-6635-4563-b237-383135396437/2.JPG"
+   "description": "Лаваш, подвійна порція телятини, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3437-6635-4563-b237-383135396437/2.JPG",
+   "base": [
+    "lavash",
+    "veal_x2"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p30": {
    "id": "p30",
    "name": "Велика Асорті з куркою",
    "price": 295,
-   "description": "Подвійна порція курячого філе, картопля, корейська морква, капуста, спеції, фірмовий часниковий соус + сир, гриби або подвійний сир",
-   "photo": "https://static.tildacdn.one/tild3432-6232-4232-b635-633638386363/_.jpg"
+   "description": "Лаваш, подвійна порція курячого філе, картопля, капуста, морква, солоні огірки, фірмовий соус, сир, гриби. Замість грибів можна подвійний сир — напишіть це в коментарі",
+   "photo": "https://static.tildacdn.one/tild3432-6232-4232-b635-633638386363/_.jpg",
+   "base": [
+    "lavash",
+    "chicken_x2"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm",
+    "cheese",
+    "mushroom"
+   ],
+   "extras": "shawarma"
   },
   "p31": {
    "id": "p31",
    "name": "Велика Асорті з телятиною",
    "price": 335,
-   "description": "Подвійна порція м'яса телятини, помідор, перець болгарський, солоні огірки, картопля, зелень, цибулька, фірмовий соус + сир, гриби або подвійний сир",
-   "photo": "https://static.tildacdn.one/tild3432-6232-4232-b635-633638386363/_.jpg"
+   "description": "Лаваш, подвійна порція телятини, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус, сир, гриби. Замість грибів можна подвійний сир — напишіть це в коментарі",
+   "photo": "https://static.tildacdn.one/tild3432-6232-4232-b635-633638386363/_.jpg",
+   "base": [
+    "lavash",
+    "veal_x2"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm",
+    "cheese",
+    "mushroom"
+   ],
+   "extras": "shawarma"
   },
   "p32": {
    "id": "p32",
    "name": "Елітна з куркою",
    "price": 300,
-   "description": "Філе курки, картопля, маслини, помідори, зелень, сулугуні, солоні огірки",
-   "photo": "https://static.tildacdn.one/tild3635-3838-4361-b161-656166663339/photo.jpg"
+   "description": "Лаваш, куряче філе, картопля, маслини, помідори, зелень, сир сулугуні, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3635-3838-4361-b161-656166663339/photo.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "olives",
+    "tomato",
+    "greens",
+    "suluguni",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p67": {
    "id": "p67",
    "name": "Елітна з телятиною",
    "price": 340,
-   "description": "Телятина, картопля, маслини, помідори, зелень, сулугуні, солоні огірки",
-   "photo": "https://static.tildacdn.one/tild3635-3838-4361-b161-656166663339/photo.jpg"
+   "description": "Лаваш, телятина, картопля, маслини, помідори, зелень, сир сулугуні, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3635-3838-4361-b161-656166663339/photo.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "potato",
+    "olives",
+    "tomato",
+    "greens",
+    "suluguni",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p33": {
    "id": "p33",
    "name": "Літня з ананасом і куркою",
    "price": 230,
-   "description": "Філе курки, ананас, сир сулугуні, помідори, салат, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild3736-3334-4330-a630-313835643734/2.jpg"
+   "description": "Лаваш, куряче філе, ананас, сир сулугуні, помідори, салат, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3736-3334-4330-a630-313835643734/2.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "pineapple",
+    "suluguni",
+    "tomato",
+    "lettuce",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p68": {
    "id": "p68",
    "name": "Літня з ананасом і телятиною",
    "price": 270,
-   "description": "Телятина, ананас, сир сулугуні, помідори, салат, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild3736-3334-4330-a630-313835643734/2.jpg"
+   "description": "Лаваш, телятина, ананас, сир сулугуні, помідори, салат, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild3736-3334-4330-a630-313835643734/2.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "pineapple",
+    "suluguni",
+    "tomato",
+    "lettuce",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p34": {
    "id": "p34",
    "name": "Овочева",
    "price": 170,
-   "description": "Сезонні овочі",
-   "photo": "https://static.tildacdn.one/tild6139-3633-4464-b238-646563626535/photo.jpg"
+   "description": "Лаваш, капуста, морква, солоні огірки, картопля, помідори, зелень, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6139-3633-4464-b238-646563626535/photo.jpg",
+   "base": [
+    "lavash"
+   ],
+   "parts": [
+    "cabbage",
+    "carrot",
+    "pickles",
+    "potato",
+    "tomato",
+    "greens",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p35": {
    "id": "p35",
    "name": "Арабська з куркою",
    "price": 210,
-   "description": "Арабський лаваш, філе курки, помідори, солоні огірки, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild6363-3464-4131-a562-376434646239/photo.jpg"
+   "description": "Арабський лаваш, куряче філе, помідори, солоні огірки, зелень, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6363-3464-4131-a562-376434646239/photo.jpg",
+   "base": [
+    "arab_lavash",
+    "chicken"
+   ],
+   "parts": [
+    "tomato",
+    "pickles",
+    "greens",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p69": {
    "id": "p69",
    "name": "Арабська з телятиною",
    "price": 250,
-   "description": "Арабський лаваш, телятина, помідори, солоні огірки, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild6363-3464-4131-a562-376434646239/photo.jpg"
+   "description": "Арабський лаваш, телятина, помідори, солоні огірки, зелень, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6363-3464-4131-a562-376434646239/photo.jpg",
+   "base": [
+    "arab_lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pickles",
+    "greens",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p36": {
    "id": "p36",
    "name": "Мексиканська з куркою",
    "price": 220,
-   "description": "Лаваш, філе курки, кукурудза, салат, помідори, болгарський перець, гострий соус, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild6461-3436-4537-b466-383935643233/photo.jpg"
+   "description": "Лаваш, куряче філе, кукурудза, салат, помідори, болгарський перець, гострий соус, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6461-3436-4537-b466-383935643233/photo.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "corn",
+    "lettuce",
+    "tomato",
+    "pepper",
+    "hot_sauce",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p70": {
    "id": "p70",
    "name": "Мексиканська з телятиною",
    "price": 260,
    "description": "Лаваш, телятина, кукурудза, салат, помідори, болгарський перець, гострий соус, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild6461-3436-4537-b466-383935643233/photo.jpg"
+   "photo": "https://static.tildacdn.one/tild6461-3436-4537-b466-383935643233/photo.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "corn",
+    "lettuce",
+    "tomato",
+    "pepper",
+    "hot_sauce",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p37": {
    "id": "p37",
    "name": "Грецька шаурма з куркою",
    "price": 240,
-   "description": "Лаваш, філе курки, помідори, болгарський перець, салатний лист, маслини, фета, голландський сир, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild6137-3334-4766-b434-653036343263/photo.jpg"
+   "description": "Лаваш, куряче філе, помідори, болгарський перець, лист салату, маслини, сир «Фета», голландський сир, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6137-3334-4766-b434-653036343263/photo.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "lettuce_leaf",
+    "olives",
+    "feta",
+    "dutch",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p71": {
    "id": "p71",
    "name": "Грецька шаурма з телятиною",
    "price": 280,
-   "description": "Лаваш, телятина, помідори, болгарський перець, салатний лист, маслини, фета, голландський сир, фірмовий соус",
-   "photo": "https://static.tildacdn.one/tild6137-3334-4766-b434-653036343263/photo.jpg"
+   "description": "Лаваш, телятина, помідори, болгарський перець, лист салату, маслини, сир «Фета», голландський сир, фірмовий соус",
+   "photo": "https://static.tildacdn.one/tild6137-3334-4766-b434-653036343263/photo.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "lettuce_leaf",
+    "olives",
+    "feta",
+    "dutch",
+    "firm"
+   ],
+   "extras": "shawarma"
   },
   "p38": {
    "id": "p38",
    "name": "Сулугуні в лаваші",
    "price": 150,
-   "description": "Сир сулугуні, помідори, кріп, соус",
-   "photo": "https://static.tildacdn.one/tild3336-3561-4230-a439-396263326330/__.jpg"
+   "description": "Лаваш, сир сулугуні, помідори, кріп, соус",
+   "photo": "https://static.tildacdn.one/tild3336-3561-4230-a439-396263326330/__.jpg",
+   "base": [
+    "lavash",
+    "suluguni"
+   ],
+   "parts": [
+    "tomato",
+    "dill",
+    "sauce"
+   ],
+   "extras": "shawarma"
   },
   "p39": {
    "id": "p39",
    "name": "Сулугуні в лаваші з куркою",
    "price": 220,
-   "description": "Сир сулугуні, філе курки, помідори, кріп, соус",
-   "photo": "https://static.tildacdn.one/tild6166-3330-4238-a163-393332363836/__.jpg"
+   "description": "Лаваш, сир сулугуні, куряче філе, помідори, кріп, соус",
+   "photo": "https://static.tildacdn.one/tild6166-3330-4238-a163-393332363836/__.jpg",
+   "base": [
+    "lavash",
+    "suluguni",
+    "chicken"
+   ],
+   "parts": [
+    "tomato",
+    "dill",
+    "sauce"
+   ],
+   "extras": "shawarma"
   },
   "p72": {
    "id": "p72",
    "name": "Сулугуні в лаваші з телятиною",
    "price": 260,
-   "description": "Сир сулугуні, телятина, помідори, кріп, соус",
-   "photo": "https://static.tildacdn.one/tild6166-3330-4238-a163-393332363836/__.jpg"
+   "description": "Лаваш, сир сулугуні, телятина, помідори, кріп, соус",
+   "photo": "https://static.tildacdn.one/tild6166-3330-4238-a163-393332363836/__.jpg",
+   "base": [
+    "lavash",
+    "suluguni",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "dill",
+    "sauce"
+   ],
+   "extras": "shawarma"
   },
   "p40": {
    "id": "p40",
@@ -488,35 +1006,85 @@
    "name": "Шашлик зі свинини (шия)",
    "price": 220,
    "description": "Порція 350 г (сирого продукту). Подається з лавашем, цибулею, зеленню та соусом",
-   "photo": "https://static.tildacdn.one/tild3735-3033-4633-a635-306465663865/meat-tel.jpg"
+   "photo": "https://static.tildacdn.one/tild3735-3033-4633-a635-306465663865/meat-tel.jpg",
+   "base": [
+    "pork_neck"
+   ],
+   "parts": [
+    "lavash",
+    "onion",
+    "greens",
+    "sauce"
+   ],
+   "extras": "shashlik"
   },
   "p43": {
    "id": "p43",
    "name": "Свинячі реберця",
    "price": 240,
    "description": "Порція 500 г (сирого продукту). Подається з лавашем, цибулею, зеленню та соусом",
-   "photo": "https://static.tildacdn.one/tild3238-3034-4463-b931-386361366664/photo.jpg"
+   "photo": "https://static.tildacdn.one/tild3238-3034-4463-b931-386361366664/photo.jpg",
+   "base": [
+    "pork_ribs"
+   ],
+   "parts": [
+    "lavash",
+    "onion",
+    "greens",
+    "sauce"
+   ],
+   "extras": "shashlik"
   },
   "p44": {
    "id": "p44",
    "name": "Люля-кебаб з телятини",
    "price": 140,
    "description": "Порція 250 г (сирого продукту). Подається з лавашем, цибулею, зеленню та соусом",
-   "photo": "https://static.tildacdn.one/tild6330-3331-4533-b834-653761346435/kebab.jpg"
+   "photo": "https://static.tildacdn.one/tild6330-3331-4533-b834-653761346435/kebab.jpg",
+   "base": [
+    "lyulya_veal"
+   ],
+   "parts": [
+    "lavash",
+    "onion",
+    "greens",
+    "sauce"
+   ],
+   "extras": "shashlik"
   },
   "p45": {
    "id": "p45",
    "name": "Філе курки в тандирі",
    "price": 170,
    "description": "Порція 350 г (сирого продукту). Подається з лавашем, цибулею, зеленню та соусом",
-   "photo": "https://static.tildacdn.one/tild3064-3063-4934-a165-356130613166/_.jpg"
+   "photo": "https://static.tildacdn.one/tild3064-3063-4934-a165-356130613166/_.jpg",
+   "base": [
+    "chicken"
+   ],
+   "parts": [
+    "lavash",
+    "onion",
+    "greens",
+    "sauce"
+   ],
+   "extras": "shashlik"
   },
   "p46": {
    "id": "p46",
    "name": "Курячі крильця",
    "price": 150,
    "description": "Порція 4 шт. Подається з лавашем, цибулею, зеленню та соусом",
-   "photo": "https://static.tildacdn.one/tild3233-3338-4639-b630-623435336465/photo.jpg"
+   "photo": "https://static.tildacdn.one/tild3233-3338-4639-b630-623435336465/photo.jpg",
+   "base": [
+    "wings"
+   ],
+   "parts": [
+    "lavash",
+    "onion",
+    "greens",
+    "sauce"
+   ],
+   "extras": "shashlik"
   },
   "p47": {
    "id": "p47",
@@ -557,99 +1125,254 @@
    "id": "p52",
    "name": "Бургер класичний з куркою",
    "price": 150,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета куряча, соус",
-   "photo": "https://static.tildacdn.one/tild3333-3530-4137-b465-643238653239/__1.jpg"
+   "description": "Котлета куряча, лист салату, помідори, огірки, цибуля, соус",
+   "photo": "https://static.tildacdn.one/tild3333-3530-4137-b465-643238653239/__1.jpg",
+   "base": [
+    "patty_chicken"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p53": {
    "id": "p53",
    "name": "Бургер класичний з телятиною",
    "price": 160,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета з телятини, соус",
-   "photo": "https://static.tildacdn.one/tild6664-3462-4762-b262-316132383331/__1.jpg"
+   "description": "Котлета з телятини, лист салату, помідори, огірки, цибуля, соус",
+   "photo": "https://static.tildacdn.one/tild6664-3462-4762-b262-316132383331/__1.jpg",
+   "base": [
+    "patty_veal"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p54": {
    "id": "p54",
    "name": "Бургер класичний з куркою та беконом",
    "price": 170,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета куряча, бекон, соус",
-   "photo": "https://static.tildacdn.one/tild3564-3036-4239-a134-346433373330/___1.jpg"
+   "description": "Котлета куряча, лист салату, помідори, огірки, цибуля, бекон, соус",
+   "photo": "https://static.tildacdn.one/tild3564-3036-4239-a134-346433373330/___1.jpg",
+   "base": [
+    "patty_chicken"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "bacon",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p73": {
    "id": "p73",
    "name": "Бургер класичний з телятиною та беконом",
    "price": 180,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета з телятини, бекон, соус",
-   "photo": "https://static.tildacdn.one/tild3564-3036-4239-a134-346433373330/___1.jpg"
+   "description": "Котлета з телятини, лист салату, помідори, огірки, цибуля, бекон, соус",
+   "photo": "https://static.tildacdn.one/tild3564-3036-4239-a134-346433373330/___1.jpg",
+   "base": [
+    "patty_veal"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "bacon",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p55": {
    "id": "p55",
    "name": "Чізбургер з куркою",
    "price": 170,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета куряча, сир, соус",
-   "photo": "https://static.tildacdn.one/tild6364-6439-4337-b261-353533326536/__1.jpg"
+   "description": "Котлета куряча, лист салату, помідори, огірки, цибуля, сир, соус",
+   "photo": "https://static.tildacdn.one/tild6364-6439-4337-b261-353533326536/__1.jpg",
+   "base": [
+    "patty_chicken"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "cheese",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p56": {
    "id": "p56",
    "name": "Чізбургер з телятиною",
    "price": 180,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета з телятини, сир, соус",
-   "photo": "https://static.tildacdn.one/tild3765-6565-4165-a634-346461613134/__1.jpg"
+   "description": "Котлета з телятини, лист салату, помідори, огірки, цибуля, сир, соус",
+   "photo": "https://static.tildacdn.one/tild3765-6565-4165-a634-346461613134/__1.jpg",
+   "base": [
+    "patty_veal"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "cheese",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p57": {
    "id": "p57",
    "name": "Чізбургер з куркою та беконом",
    "price": 190,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета куряча, сир, бекон, соус",
-   "photo": "https://static.tildacdn.one/tild6433-6331-4436-b030-633135373137/___1.jpg"
+   "description": "Котлета куряча, лист салату, помідори, огірки, цибуля, сир, бекон, соус",
+   "photo": "https://static.tildacdn.one/tild6433-6331-4436-b030-633135373137/___1.jpg",
+   "base": [
+    "patty_chicken"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "cheese",
+    "bacon",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p74": {
    "id": "p74",
    "name": "Чізбургер з телятиною та беконом",
    "price": 200,
-   "description": "Лист салату, помідори, огірки, цибулька, котлета з телятини, сир, бекон, соус",
-   "photo": "https://static.tildacdn.one/tild6433-6331-4436-b030-633135373137/___1.jpg"
+   "description": "Котлета з телятини, лист салату, помідори, огірки, цибуля, сир, бекон, соус",
+   "photo": "https://static.tildacdn.one/tild6433-6331-4436-b030-633135373137/___1.jpg",
+   "base": [
+    "patty_veal"
+   ],
+   "parts": [
+    "lettuce_leaf",
+    "tomato",
+    "cucumber",
+    "onion",
+    "cheese",
+    "bacon",
+    "sauce"
+   ],
+   "extras": "burger"
   },
   "p58": {
    "id": "p58",
    "name": "Хот-дог",
    "price": 170,
-   "description": "У лаваші: сосиска, картопля, капуста, морква, солоні огірки, фірмовий часниковий соус",
-   "photo": "https://static.tildacdn.one/tild3439-6638-4436-a265-333832323632/-.jpg"
+   "description": "Булка або лаваш, сосиска, картопля, капуста, морква, солоні огірки, соус",
+   "photo": "https://static.tildacdn.one/tild3439-6638-4436-a265-333832323632/-.jpg",
+   "base": [
+    "bun_or_lavash",
+    "frank"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "sauce"
+   ],
+   "extras": "hotdog"
   },
   "p59": {
    "id": "p59",
    "name": "Хот-дог Асорті",
    "price": 210,
-   "description": "У лаваші: сосиска, картопля, капуста, морква, солоні огірки, сир, гриби, соус",
-   "photo": "https://static.tildacdn.one/tild3439-6638-4436-a265-333832323632/-.jpg"
+   "description": "Булка або лаваш, сосиска, картопля, капуста, морква, солоні огірки, соус, сир, гриби",
+   "photo": "https://static.tildacdn.one/tild3439-6638-4436-a265-333832323632/-.jpg",
+   "base": [
+    "bun_or_lavash",
+    "frank"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "sauce",
+    "cheese",
+    "mushroom"
+   ],
+   "extras": "hotdog"
   },
   "p60": {
    "id": "p60",
    "name": "Хот-дог французький",
-   "price": 90,
+   "price": 100,
    "description": "Французька булочка, сосиска, соуси",
-   "photo": "https://static.tildacdn.one/tild3166-6664-4430-a363-643061346632/photo.jpg"
+   "photo": "https://static.tildacdn.one/tild3166-6664-4430-a363-643061346632/photo.jpg",
+   "base": [
+    "bun_french",
+    "frank"
+   ],
+   "parts": [
+    "sauces"
+   ],
+   "extras": "hotdog"
   },
   "p61": {
    "id": "p61",
    "name": "Аджарське хачапурі",
    "price": 190,
    "description": "Хачапурі-«човник» з розплавленим сиром сулугуні, яйцем та маслом",
-   "photo": "https://static.tildacdn.one/tild3534-3665-4933-b736-656366376563/IMG_2032.JPG"
+   "photo": "https://static.tildacdn.one/tild3534-3665-4933-b736-656366376563/IMG_2032.JPG",
+   "base": [
+    "dough",
+    "suluguni"
+   ],
+   "parts": [
+    "egg",
+    "butter"
+   ],
+   "extras": "khachapuri"
   },
   "p62": {
    "id": "p62",
    "name": "Аджарське хачапурі з беконом",
    "price": 210,
    "description": "Хачапурі-«човник» з беконом, розплавленим сиром сулугуні, яйцем та маслом",
-   "photo": "https://static.tildacdn.one/tild3863-6463-4137-a431-623635323234/IMG_2032.JPG"
+   "photo": "https://static.tildacdn.one/tild3863-6463-4137-a431-623635323234/IMG_2032.JPG",
+   "base": [
+    "dough",
+    "suluguni"
+   ],
+   "parts": [
+    "bacon",
+    "egg",
+    "butter"
+   ],
+   "extras": "khachapuri"
   },
   "p63": {
    "id": "p63",
    "name": "Імеретинське хачапурі 30 см",
    "price": 220,
    "description": "Хачапурі з дріжджового тіста з сирною начинкою",
-   "photo": "https://static.tildacdn.one/tild3237-3032-4439-b862-623532623038/_.jpg"
+   "photo": "https://static.tildacdn.one/tild3237-3032-4439-b862-623532623038/_.jpg",
+   "base": [
+    "dough",
+    "cheese_filling"
+   ],
+   "parts": [],
+   "extras": "khachapuri"
   },
   "p64": {
    "id": "p64",
@@ -671,7 +1394,331 @@
    "price": 30,
    "description": "0,5 літра",
    "photo": "https://static.tildacdn.one/tild3666-3861-4663-a662-373861323434/photo.jpg"
+  },
+  "p75": {
+   "id": "p75",
+   "name": "Шаурма з куркою та сиром",
+   "price": 220,
+   "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус, сир",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm",
+    "cheese"
+   ],
+   "extras": "shawarma"
+  },
+  "p76": {
+   "id": "p76",
+   "name": "Шаурма з телятиною та сиром",
+   "price": 260,
+   "description": "Лаваш, телятина, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус, сир",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm",
+    "cheese"
+   ],
+   "extras": "shawarma"
+  },
+  "p77": {
+   "id": "p77",
+   "name": "Шаурма з куркою та грибами",
+   "price": 225,
+   "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус, гриби",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm",
+    "mushroom"
+   ],
+   "extras": "shawarma"
+  },
+  "p78": {
+   "id": "p78",
+   "name": "Шаурма з телятиною та грибами",
+   "price": 265,
+   "description": "Лаваш, телятина, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус, гриби",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm",
+    "mushroom"
+   ],
+   "extras": "shawarma"
+  },
+  "p79": {
+   "id": "p79",
+   "name": "Шаурма з куркою та сулугуні",
+   "price": 230,
+   "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус, сир сулугуні",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "chicken"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "firm",
+    "suluguni"
+   ],
+   "extras": "shawarma"
+  },
+  "p80": {
+   "id": "p80",
+   "name": "Шаурма з телятиною та сулугуні",
+   "price": 270,
+   "description": "Лаваш, телятина, помідори, болгарський перець, солоні огірки, картопля, зелень, цибуля, фірмовий соус, сир сулугуні",
+   "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
+   "base": [
+    "lavash",
+    "veal"
+   ],
+   "parts": [
+    "tomato",
+    "pepper",
+    "pickles",
+    "potato",
+    "greens",
+    "onion",
+    "firm",
+    "suluguni"
+   ],
+   "extras": "shawarma"
+  },
+  "p81": {
+   "id": "p81",
+   "name": "Подвійний хот-дог",
+   "price": 200,
+   "description": "Булка або лаваш, дві сосиски, картопля, капуста, морква, солоні огірки, соус",
+   "photo": "https://static.tildacdn.one/tild3439-6638-4436-a265-333832323632/-.jpg",
+   "base": [
+    "bun_or_lavash",
+    "frank_x2"
+   ],
+   "parts": [
+    "potato",
+    "cabbage",
+    "carrot",
+    "pickles",
+    "sauce"
+   ],
+   "extras": "hotdog"
+  },
+  "p82": {
+   "id": "p82",
+   "name": "Картопля в тандирі",
+   "price": 100,
+   "description": "Порція 300 г",
+   "photo": ""
+  },
+  "p83": {
+   "id": "p83",
+   "name": "Грецький салат",
+   "price": 180,
+   "description": "Порція 300 г",
+   "photo": ""
+  },
+  "p84": {
+   "id": "p84",
+   "name": "Овочева нарізка",
+   "price": 140,
+   "description": "Порція 300 г",
+   "photo": ""
+  },
+  "p85": {
+   "id": "p85",
+   "name": "Помідор по-італійськи",
+   "price": 160,
+   "description": "Порція 300 г",
+   "photo": ""
+  },
+  "p86": {
+   "id": "p86",
+   "name": "Салат Цезар",
+   "price": 190,
+   "description": "Порція 250 г",
+   "photo": ""
   }
  },
- "version": "2cb77cef"
+ "ingredients": {
+  "red_mg": "червоний соус «MG»",
+  "white_mg": "білий соус «MG»",
+  "bbq": "соус BBQ",
+  "caesar_sauce": "соус Цезар",
+  "ranch": "часниковий соус «Ренч»",
+  "firm": "фірмовий соус",
+  "hot_sauce": "гострий соус",
+  "sauce": "соус",
+  "sauces": "соуси",
+  "sausage": "ковбаса",
+  "ham": "шинка",
+  "bacon": "бекон",
+  "chicken": "куряче філе",
+  "veal": "телятина",
+  "chicken_x2": "подвійна порція курячого філе",
+  "veal_x2": "подвійна порція телятини",
+  "hunter": "мисливська ковбаса",
+  "salami": "ковбаса салямі",
+  "pepperoni": "ковбаса пепероні",
+  "patty_chicken": "котлета куряча",
+  "patty_veal": "котлета з телятини",
+  "frank": "сосиска",
+  "frank_x2": "дві сосиски",
+  "seafood": "морський коктейль",
+  "crab": "крабові палички",
+  "pork_neck": "свиняча шия",
+  "pork_ribs": "свинячі реберця",
+  "lyulya_veal": "люля-кебаб з телятини",
+  "wings": "курячі крильця",
+  "tomato": "помідори",
+  "cherry": "помідори черрі",
+  "mushroom": "гриби",
+  "olives": "маслини",
+  "olives_green": "оливки",
+  "pepper": "болгарський перець",
+  "pickles": "солоні огірки",
+  "cucumber": "огірки",
+  "onion": "цибуля",
+  "red_onion": "червона цибуля",
+  "oregano": "орегано",
+  "greens": "зелень",
+  "dill": "кріп",
+  "pineapple": "ананас",
+  "pekin": "пекінська капуста",
+  "potato": "картопля",
+  "cabbage": "капуста",
+  "carrot": "морква",
+  "corn": "кукурудза",
+  "lettuce": "салат",
+  "lettuce_leaf": "лист салату",
+  "cheese_mix": "суміш сирів",
+  "feta": "сир «Фета»",
+  "gouda": "сир «Гауда»",
+  "mozzarella": "сир «Моцарелла»",
+  "gorgonzola": "сир «Горгонзола»",
+  "parmesan": "сир «Пармезан»",
+  "dutch": "голландський сир",
+  "suluguni": "сир сулугуні",
+  "cheese": "сир",
+  "lavash": "лаваш",
+  "arab_lavash": "арабський лаваш",
+  "bun_french": "французька булочка",
+  "bun_or_lavash": "булка або лаваш",
+  "egg": "яйце",
+  "butter": "вершкове масло",
+  "dough": "тісто",
+  "cheese_filling": "сирна начинка"
+ },
+ "extra_prices": {
+  "default": 10
+ },
+ "extra_sets": {
+  "pizza": [
+   "cheese_mix",
+   "parmesan",
+   "feta",
+   "bacon",
+   "ham",
+   "sausage",
+   "hunter",
+   "pepperoni",
+   "chicken",
+   "mushroom",
+   "tomato",
+   "olives",
+   "pepper",
+   "pickles",
+   "pineapple",
+   "red_onion",
+   "bbq"
+  ],
+  "shawarma": [
+   "cheese",
+   "suluguni",
+   "mushroom",
+   "chicken",
+   "veal",
+   "tomato",
+   "pickles",
+   "potato",
+   "cabbage",
+   "carrot",
+   "corn",
+   "pineapple",
+   "olives",
+   "pepper",
+   "greens",
+   "hot_sauce",
+   "firm"
+  ],
+  "burger": [
+   "cheese",
+   "bacon",
+   "patty_chicken",
+   "patty_veal",
+   "tomato",
+   "cucumber",
+   "onion",
+   "lettuce_leaf",
+   "mushroom",
+   "sauce"
+  ],
+  "hotdog": [
+   "frank",
+   "cheese",
+   "mushroom",
+   "bacon",
+   "pickles",
+   "sauce"
+  ],
+  "khachapuri": [
+   "suluguni",
+   "egg",
+   "bacon",
+   "butter"
+  ],
+  "shashlik": [
+   "lavash",
+   "sauce",
+   "onion",
+   "greens"
+  ]
+ },
+ "version": "e31b4de0"
 }

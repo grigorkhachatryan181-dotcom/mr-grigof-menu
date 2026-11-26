@@ -55,6 +55,7 @@ const S = {
   cart: store.get('cart', {}),
   form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false }, store.get('form', {})),
   sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
+  opts: { r: [], a: [] },   // зміни складу у відкритій картці страви: r — прибрати, a — додати
 };
 S.form.cash = 0;
 S.form.useBonus = false;   // списання бонусів вмикають щоразу заново, у збереженій формі цього немає
@@ -94,16 +95,47 @@ function splitTitle(t) {
   const m = String(t).match(/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*(.*)$/u);
   return m ? { emoji: m[1], name: m[2] } : { emoji: '🍽', name: String(t) };
 }
+/* ───────── позиції кошика: ключ = страва + зміни складу. Ціни тут лише для показу: бот рахує їх сам ───────── */
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const ingName = x => (S.menu.ingredients && S.menu.ingredients[x]) || x;
+const extraPrice = x => { const p = S.menu.extra_prices || {}; return p[x] !== undefined ? p[x] : (p.default || 0); };
+const extraIds = it => (it && it.extras && S.menu.extra_sets && S.menu.extra_sets[it.extras]) || [];
+function makeKey(id, r = [], a = []) {
+  const it = S.menu.items[id];
+  const rm = (it.parts || []).filter(x => r.includes(x));   // порядок як у меню, щоб однакові зміни складались разом
+  const add = extraIds(it).filter(x => a.includes(x) && !rm.includes(x));
+  return rm.length || add.length ? `${id}|${rm.join('.')}|${add.join('.')}` : id;
+}
+function parseKey(key) {
+  const [id, rm = '', add = ''] = String(key).split('|');
+  return { id, r: rm ? rm.split('.') : [], a: add ? add.split('.') : [] };
+}
+const itemOf = key => S.menu.items[parseKey(key).id];
+function unitPrice(key) {
+  const p = parseKey(key);
+  return S.menu.items[p.id].price + p.a.reduce((s, x) => s + extraPrice(x), 0);
+}
+function modsText(key) {
+  const p = parseKey(key), out = [];
+  if (p.r.length) out.push('без: ' + p.r.map(ingName).join(', '));
+  if (p.a.length) out.push('додати: ' + p.a.map(ingName).join(', '));
+  return out.join(' · ');
+}
+const qtyOfItem = id => Object.entries(S.cart).reduce((s, [k, q]) => s + (parseKey(k).id === id ? q : 0), 0);
 function pruneCart() {
-  for (const id of Object.keys(S.cart)) {
-    const q = Number(S.cart[id]);
-    if (!S.menu.items[id] || !(q > 0)) delete S.cart[id]; else S.cart[id] = clamp(Math.floor(q), 1, MAX_QTY);
+  const next = {};
+  for (const [key, raw] of Object.entries(S.cart)) {
+    const { id, r, a } = parseKey(key), q = Math.floor(Number(raw));
+    if (!S.menu.items[id] || !(q > 0)) continue;
+    const k = makeKey(id, r, a);   // інгредієнти, яких уже немає в меню, відкидаються
+    next[k] = clamp((next[k] || 0) + q, 1, MAX_QTY);
   }
+  S.cart = next;
   store.set('cart', S.cart);
 }
 function totals() {
   let n = 0, sum = 0;
-  for (const [id, q] of Object.entries(S.cart)) { const it = S.menu.items[id]; if (it) { n += q; sum += it.price * q; } }
+  for (const [key, q] of Object.entries(S.cart)) { if (itemOf(key)) { n += q; sum += unitPrice(key) * q; } }
   return { n, sum };
 }
 function kyivHour() {
@@ -127,16 +159,20 @@ function qtyHTML(id, size = '') {
     <button class="qb plus" data-d="1" aria-label="Додати">${I.plus}</button>
   </div>`;
 }
+const modsCount = id => { const n = qtyOfItem(id) - (S.cart[id] || 0); return n > 0 ? ` · ${n}` : ''; };
 function cardHTML(it, emoji) {
-  return `<article class="card${S.cart[it.id] ? ' picked' : ''}" data-id="${it.id}">
+  const photo = it.photo ? `<img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async">` : '';
+  const tune = (it.parts || []).length || extraIds(it).length
+    ? `<button type="button" class="tune" data-open="${it.id}">✎ Склад<i data-mb="${it.id}">${modsCount(it.id)}</i></button>` : '';
+  return `<article class="card${qtyOfItem(it.id) ? ' picked' : ''}" data-id="${it.id}">
     <div class="pw">
-      <button class="ph" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span><img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async"></button>
+      <button class="ph${it.photo ? '' : ' ld'}" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span>${photo}</button>
       ${qtyHTML(it.id)}
     </div>
     <div class="cb">
       <h3 data-open="${it.id}">${esc(it.name)}</h3>
       <p class="desc">${esc(it.description)}</p>
-      <div class="row"><span class="price">${money(it.price)}</span></div>
+      <div class="row"><span class="price">${money(it.price)}</span>${tune}</div>
     </div>
   </article>`;
 }
@@ -210,30 +246,28 @@ function onScroll() {
 }
 
 /* ───────── корзина: изменения и анимации ───────── */
-function change(id, d, src) {
-  const cur = S.cart[id] || 0, next = clamp(cur + d, 0, MAX_QTY);
+function change(key, d, src) {
+  const cur = S.cart[key] || 0, next = clamp(cur + d, 0, MAX_QTY);
   if (next === cur) { if (d > 0) toast(`Максимум ${MAX_QTY} шт.`); return; }
-  if (next) S.cart[id] = next; else delete S.cart[id];
+  if (next) S.cart[key] = next; else delete S.cart[key];
   store.set('cart', S.cart);
   haptic('light');
-  syncQty(id);
+  syncQty(key);
   updateBar(d > 0);
   if (d > 0 && src) fly(src);
-  if (S.sheet === 'cart') cartChanged(id, next);
-  if (S.sheet === 'dish' && S.dishId === id) {
-    const box = $('#dishBottom'); // обновляем только нижнюю часть, чтобы фото не мигало
-    if (box) box.innerHTML = dishBottomHTML(S.menu.items[id], next);
-  }
+  if (S.sheet === 'cart') cartChanged(key, next);
+  if (S.sheet === 'dish' && S.dishId === parseKey(key).id) refreshDish();   // фото не перемальовуємо, щоб не блимало
 }
-function syncQty(id) {
-  const n = S.cart[id] || 0;
-  $$(`.qty[data-id="${id}"]`).forEach(el => {
+function syncQty(key) {
+  const n = S.cart[key] || 0, id = parseKey(key).id;
+  $$(`.qty[data-id="${key}"]`).forEach(el => {
     el.classList.toggle('has', n > 0);
     const out = $('.qn', el), txt = n ? String(n) : '';
     if (out.textContent !== txt) { out.textContent = txt; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop'); }
     $('.minus', el).tabIndex = n ? 0 : -1;
   });
-  $$(`.card[data-id="${id}"]`).forEach(c => c.classList.toggle('picked', n > 0));
+  $$(`.card[data-id="${id}"]`).forEach(c => c.classList.toggle('picked', qtyOfItem(id) > 0));
+  $$(`[data-mb="${id}"]`).forEach(el => { el.textContent = modsCount(id); });
 }
 function tween(el, from, to) {
   cancelAnimationFrame(el._raf);
@@ -310,22 +344,58 @@ const head = (title, back) =>
   `<div class="sh-head">${back ? `<button class="back" data-back aria-label="Назад">${I.back}</button>` : ''}<h2>${title}</h2><button class="x" data-close aria-label="Закрити">${I.x}</button></div>`;
 
 /* карточка блюда */
+const emojiOf = id => { const c = S.menu.categories.find(x => x.items.includes(id)); return c ? splitTitle(c.title).emoji : '🍽'; };
+function openDish(id) { S.dishId = id; S.opts = { r: [], a: [] }; openSheet('dish'); haptic('light'); }
+const dishKey = () => makeKey(S.dishId, S.opts.r, S.opts.a);
 function dishHTML() {
-  const it = S.menu.items[S.dishId], n = S.cart[it.id] || 0;
-  const cat = S.menu.categories.find(c => c.items.includes(it.id));
-  const emoji = cat ? splitTitle(cat.title).emoji : '🍽';
+  const it = S.menu.items[S.dishId];
+  // опис, який просто повторює склад, не дублюємо: лишаємо тільки примітку після нього (якщо є)
+  const comp = [...(it.base || []), ...(it.parts || [])];
+  const compText = comp.length ? cap(comp.map(ingName).join(', ')) : '';
+  const note = compText && it.description.startsWith(compText) ? it.description.slice(compText.length).replace(/^[.\s]+/, '') : it.description;
   return `<div class="sh-body dish">
-    <div class="dh"><span class="ph-fb">${emoji}</span><img src="${esc(it.photo)}" alt="${esc(it.name)}">
+    <div class="dh"><span class="ph-fb">${emojiOf(it.id)}</span>${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}">` : ''}
       <button class="x" data-close aria-label="Закрити">${I.x}</button></div>
     <h2>${esc(it.name)}</h2>
-    <p>${esc(it.description)}</p>
-    <div id="dishBottom">${dishBottomHTML(it, n)}</div>
+    ${note ? `<p>${esc(note)}</p>` : ''}
+    <div id="dishMods">${modsHTML(it)}</div>
+    <div id="dishBottom">${dishBottomHTML(it)}</div>
   </div>`;
 }
-function dishBottomHTML(it, n) {
-  return `<div class="drow"><span class="price">${money(it.price)}</span>${n ? qtyHTML(it.id) : ''}</div>` +
-    (n ? `<button class="cta" data-close>Готово · у кошику ${n} шт. = ${money(it.price * n)}</button>`
-       : `<button class="cta" data-addone="${it.id}">Додати до кошика · ${money(it.price)}</button>`);
+/* склад (натиснути — прибрати) і платні добавки */
+function modsHTML(it) {
+  const base = it.base || [], parts = it.parts || [], extras = extraIds(it);
+  let html = '';
+  if (base.length || parts.length) {
+    html += `<div class="lbl">Склад${parts.length ? ' <small>натисніть, щоб прибрати</small>' : ''}</div><div class="chips2 comp">` +
+      base.map(x => `<span class="chip2 base">${esc(cap(ingName(x)))}</span>`).join('') +
+      parts.map(x => `<button type="button" class="chip2 part${S.opts.r.includes(x) ? ' off' : ''}" data-part="${x}" aria-pressed="${!S.opts.r.includes(x)}">${esc(cap(ingName(x)))}</button>`).join('') +
+      '</div>';
+  }
+  if (extras.length) {
+    html += `<div class="lbl">Додати</div><div class="chips2">` +
+      extras.map(x => `<button type="button" class="chip2 extra${S.opts.a.includes(x) ? ' on' : ''}" data-extra="${x}" aria-pressed="${S.opts.a.includes(x)}">${esc(cap(ingName(x)))} <small>+${money(extraPrice(x))}</small></button>`).join('') +
+      '</div>';
+  }
+  return html;
+}
+function toggleOpt(kind, x) {
+  const other = kind === 'r' ? 'a' : 'r';
+  if (S.opts[kind].includes(x)) S.opts[kind] = S.opts[kind].filter(y => y !== x);
+  else { S.opts[kind] = [...S.opts[kind], x]; S.opts[other] = S.opts[other].filter(y => y !== x); }
+  haptic('light');
+  refreshDish();
+}
+function refreshDish() {
+  const it = S.menu.items[S.dishId], m = $('#dishMods'), b = $('#dishBottom');
+  if (m) m.innerHTML = modsHTML(it);
+  if (b) b.innerHTML = dishBottomHTML(it);
+}
+function dishBottomHTML() {
+  const key = dishKey(), n = S.cart[key] || 0, unit = unitPrice(key), changed = modsText(key);
+  return `${changed ? `<div class="hint mods">${esc(cap(changed))}</div>` : ''}<div class="drow"><span class="price">${money(unit)}</span>${n ? qtyHTML(key) : ''}</div>` +
+    (n ? `<button class="cta" data-close>Готово · у кошику ${n} шт. = ${money(unit * n)}</button>`
+       : `<button class="cta" data-addone="${key}">Додати до кошика · ${money(unit)}</button>`);
 }
 
 /* «Доставка й оплата»: условия и контакты кафе (раньше это были отдельные кнопки в чате) */
@@ -395,15 +465,16 @@ function acctHTML() {
 
 /* крок 1: корзина */
 function cartHTML() {
-  const ids = Object.keys(S.cart).filter(id => S.menu.items[id]);
-  if (!ids.length) {
+  const keys = Object.keys(S.cart).filter(itemOf);
+  if (!keys.length) {
     return head('Кошик') + `<div class="sh-body"><div class="empty-cart"><div class="big">🛒</div><b>Кошик порожній</b>
       <p>Додайте щось смачненьке з меню 😋</p><button class="cta" data-close>До меню</button></div></div>`;
   }
-  const rows = ids.map(id => {
-    const it = S.menu.items[id], n = S.cart[id];
-    return `<div class="line" data-id="${id}"><div class="lt"><img src="${esc(it.photo)}" alt="" loading="lazy"></div>
-      <div class="li"><b>${esc(it.name)}</b><span><i data-ls="${id}">${money(it.price * n)}</i> · ${money(it.price)} / шт.</span></div>${qtyHTML(id, 'sm')}</div>`;
+  const rows = keys.map(key => {
+    const it = itemOf(key), n = S.cart[key], unit = unitPrice(key), changed = modsText(key);
+    const photo = it.photo ? `<img src="${esc(it.photo)}" alt="" loading="lazy">` : `<span class="ph-fb">${emojiOf(it.id)}</span>`;
+    return `<div class="line" data-id="${key}"><div class="lt${it.photo ? '' : ' ld'}">${photo}</div>
+      <div class="li"><b>${esc(it.name)}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${money(unit)} / шт.</span></div>${qtyHTML(key, 'sm')}</div>`;
   }).join('');
   const { sum } = totals();
   const open = isOpen();
@@ -415,13 +486,12 @@ function cartHTML() {
     <button class="cta" data-next ${open ? '' : 'disabled'}>Оформити замовлення · <span data-sum>${money(sum)}</span></button>
   </div>`;
 }
-function cartChanged(id, next) {
-  const row = $(`.line[data-id="${id}"]`);
+function cartChanged(key, next) {
+  const row = $(`.line[data-id="${key}"]`);
   const { n, sum } = totals();
   $$('[data-sum]').forEach(el => { el.textContent = money(sum); });
   if (row) {
-    const it = S.menu.items[id];
-    const ls = $(`[data-ls="${id}"]`); if (ls) ls.textContent = money(it.price * next);
+    const ls = $(`[data-ls="${key}"]`); if (ls) ls.textContent = money(unitPrice(key) * next);
     if (next === 0) {
       row.classList.add('out');
       setTimeout(() => { if (S.sheet === 'cart' && S.step === 'cart') { if (!n) renderSheet(0); else row.remove(); } }, 260);
@@ -579,7 +649,10 @@ function buildPayload() {
   const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus;
   return {
     v: 1, mv: S.menu.version || '',
-    items: Object.entries(S.cart).filter(([id]) => S.menu.items[id]).map(([id, q]) => [id, q]),
+    items: Object.entries(S.cart).filter(([k]) => itemOf(k)).map(([k, q]) => {
+      const p = parseKey(k);   // зміни складу — лише id інгредієнтів; ціни добавок бот рахує сам
+      return p.r.length || p.a.length ? [p.id, q, { r: p.r, a: p.a }] : [p.id, q];
+    }),
     type: f.type, zone: f.type === 'delivery' ? f.zone : null,
     address: f.type === 'delivery' ? f.address.trim() : '',
     phone, comment: (f.comment || '').trim(),
@@ -599,7 +672,7 @@ function submit() {
     return;
   }
   const json = JSON.stringify(buildPayload());
-  if (new TextEncoder().encode(json).length > 3800) { toast('Занадто довга адреса або коментар'); return; }
+  if (new TextEncoder().encode(json).length > 3800) { toast('Замовлення завелике: приберіть кілька позицій або скоротіть коментар'); return; }
   haptic('success');
   const done = $('#done'); done.classList.add('show');
   setTimeout(() => {
@@ -636,7 +709,9 @@ function bindGlobal() {
     const qb = el.closest('.qb');
     if (qb) { change(qb.closest('.qty').dataset.id, Number(qb.dataset.d), qb); return; }
     const add = el.closest('[data-addone]'); if (add) { change(add.dataset.addone, 1, add); return; }
-    const op = el.closest('[data-open]'); if (op) { S.dishId = op.dataset.open; openSheet('dish'); haptic('light'); return; }
+    const part = el.closest('[data-part]'); if (part) { toggleOpt('r', part.dataset.part); return; }
+    const extra = el.closest('[data-extra]'); if (extra) { toggleOpt('a', extra.dataset.extra); return; }
+    const op = el.closest('[data-open]'); if (op) { openDish(op.dataset.open); return; }
     const pill = el.closest('.pill');
     if (pill) { const sec = $('#sec-' + pill.dataset.cat); if (sec) { setActive(pill.dataset.cat); window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - 58, behavior: reduce ? 'auto' : 'smooth' }); haptic('light'); } return; }
     if (el.closest('[data-close]') || el.id === 'overlay') { closeSheet(); return; }
