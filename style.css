@@ -144,22 +144,24 @@ button.chip { font: inherit; cursor: pointer; }
 /* ───────── категории ───────── */
 .sentinel { height: 1px; }
 .cats {
-  position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 10px 14px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch; transition: background .3s, box-shadow .3s;
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 -14px; padding: 8px 14px;
+  transition: background .3s, box-shadow .3s;
 }
-.cats::-webkit-scrollbar { display: none; }
 .cats.stuck { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: 0 8px 22px rgba(0, 0, 0, .22); }
+/* чотири кнопки в ряд, решта розтягуються на другий ряд: усі розділи видно одразу, без прокрутки вбік */
 .pill {
-  flex: none; display: flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 14px var(--font);
+  flex: 1 1 calc(25% - 6px); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 50px; padding: 5px 3px; border-radius: 15px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 12px/1.15 var(--font); text-align: center;
   transition: transform .3s var(--spring), background .3s, color .3s, border-color .3s, box-shadow .3s;
 }
 .pill:active { transform: scale(.93); }
-.pill .pe { font-size: 16px; }
-.pill.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(255, 90, 50, .38); transform: translateY(-1px); }
+.pill .pe { font-size: 18px; line-height: 1.1; }
+.pill .pt { max-width: 100%; overflow-wrap: anywhere; }
+.pill.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(255, 90, 50, .38); }
 
 /* ───────── меню ───────── */
-.sec { padding-top: 10px; scroll-margin-top: 62px; }
+.sec { padding-top: 10px; }
 .sec h2 { display: flex; align-items: center; gap: 10px; margin: 10px 2px 12px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
 .sec h2 small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
 .se { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--grad-soft); font-size: 20px; }

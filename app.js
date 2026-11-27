@@ -185,11 +185,12 @@ function renderChips() {
     `<span class="chip">🛵 <b>${esc(d.delivery_time)}</b></span>` +
     `<span class="chip">📍 ${esc(street)}</span>`;
 }
+const TAB_NAMES = { burgers: 'Бургери', salads: 'Салати й соуси' };   // короткі підписи кнопок; на сторінці розділу назва повна
 function renderMenu() {
   const m = S.menu;
   $('#cats').innerHTML = m.categories.map(c => {
     const t = splitTitle(c.title);
-    return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span>${esc(t.name)}</button>`;
+    return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span><span class="pt">${esc(TAB_NAMES[c.id] || t.name)}</span></button>`;
   }).join('');
   $('#menu').innerHTML = m.categories.map(c => {
     const t = splitTitle(c.title);
@@ -210,7 +211,7 @@ function renderFoot() {
     <button class="cta ghost" data-info>ℹ️ Доставка й оплата</button>`;
 }
 
-/* появление карточек и «шпион» активной категории */
+/* появление карточек и переключение страниц-разделов */
 let cardIO = null;
 function observeCards() {
   const cards = $$('.card');
@@ -226,23 +227,23 @@ function observeCards() {
   }, { threshold: 0.06 });
   cards.forEach(c => cardIO.observe(c));
 }
-function setActive(id) {
-  if (S.cat === id) return;
-  S.cat = id;
-  const bar = $('#cats');
-  $$('.pill', bar).forEach(p => {
-    const on = p.dataset.cat === id;
+// кожен розділ — окрема сторінка; під час пошуку показуємо збіги з усіх розділів і жодну кнопку не підсвічуємо
+function markTab(searching) {
+  $$('.pill', $('#cats')).forEach(p => {
+    const on = !searching && p.dataset.cat === S.cat;
     p.classList.toggle('on', on);
-    if (on) bar.scrollTo({ left: p.offsetLeft - (bar.clientWidth - p.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    p.setAttribute('aria-current', on ? 'page' : 'false');
   });
 }
-function onScroll() {
-  const secs = $$('.sec').filter(s => !s.hidden);
-  if (!secs.length) return;
-  let cur = secs[0];
-  for (const s of secs) if (s.getBoundingClientRect().top <= 130) cur = s;
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
-  setActive(cur.dataset.cat);
+function showPage(id) {
+  S.cat = id;
+  if ($('#search').classList.contains('open')) toggleSearch();   // toggleSearch очищає пошук і перемальовує сторінку
+  else filter('');
+}
+// якщо гість прогорнув нижче кнопок, нову сторінку показуємо з її початку (кнопки лишаються зверху)
+function toPageStart() {
+  const top = window.scrollY + $('#sentinel').getBoundingClientRect().top;
+  if (window.scrollY > top) window.scrollTo({ top, behavior: 'auto' });
 }
 
 /* ───────── корзина: изменения и анимации ───────── */
@@ -788,7 +789,7 @@ function bindGlobal() {
     const extra = el.closest('[data-extra]'); if (extra) { toggleOpt('a', extra.dataset.extra); return; }
     const op = el.closest('[data-open]'); if (op) { openDish(op.dataset.open); return; }
     const pill = el.closest('.pill');
-    if (pill) { const sec = $('#sec-' + pill.dataset.cat); if (sec) { setActive(pill.dataset.cat); window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - 58, behavior: reduce ? 'auto' : 'smooth' }); haptic('light'); } return; }
+    if (pill) { showPage(pill.dataset.cat); toPageStart(); haptic('light'); return; }
     if (el.closest('[data-close]') || el.id === 'overlay') { closeSheet(); return; }
     if (el.closest('[data-back]')) { goStep('cart', -1); return; }
     if (el.closest('[data-next]')) { goStep('form', 1); return; }
@@ -832,8 +833,6 @@ function bindGlobal() {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-  let ticking = false;
-  window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => $('#cats').classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('#sentinel'));
   }
@@ -871,11 +870,12 @@ function filter(raw) {
       const it = S.menu.items[c.dataset.id];
       const hit = !q || (it.name + ' ' + it.description).toLowerCase().includes(q);
       c.hidden = !hit;
-      if (hit) { vis++; c.classList.add('in'); }
+      if (hit) { vis++; if (q) c.classList.add('in'); }
     });
-    sec.hidden = vis === 0; if (vis) any = true;
+    sec.hidden = vis === 0 || (!q && sec.dataset.cat !== S.cat); if (!sec.hidden) any = true;
     const cnt = $('small', sec); if (cnt) cnt.textContent = `${vis} ${plural(vis, ['страва', 'страви', 'страв'])}`;
   });
+  markTab(!!q);
   $('#empty').hidden = any;
 }
 
@@ -900,7 +900,7 @@ async function init() {
   }
   if (!S.menu.delivery.zones.some(z => z.id === S.form.zone)) S.form.zone = null;
   pruneCart(); renderChips(); renderMenu(); renderFoot();
-  const first = S.menu.categories[0]; if (first) setActive(first.id);
+  const first = S.menu.categories[0]; if (first) showPage(first.id);
   updateBar(false);
   if (Q.get('view') === 'cart') { S.step = 'cart'; openSheet('cart'); }
   $('#acctBtn').hidden = !BONUS_ON;   // кнопка кабінету є лише коли діє бонусна програма
