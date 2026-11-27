@@ -17,7 +17,6 @@
   "delivery_time": "45–60 хвилин",
   "preorder": {
    "days_ahead": 7,
-   "step_min": 30,
    "lead_min": 60,
    "remind_min": 60
   },
@@ -1786,5 +1785,5 @@
    "greens"
   ]
  },
- "version": "0902d638"
+ "version": "125d5872"
 }

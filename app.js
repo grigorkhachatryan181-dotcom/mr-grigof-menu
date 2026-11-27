@@ -172,16 +172,17 @@ function dayLabel(date, plus) {
   const d = new Date(date + 'T12:00:00Z');
   return `${WEEKDAYS[d.getUTCDay()]} ${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
 }
+const clock = min => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
 function preSlots() {
   const r = S.menu.delivery.preorder;
   if (!r) return [];
   const [a, b] = S.menu.delivery.order_hours, now = kyivNow(), days = [];
-  const first = a * 60 + (b - a < 24 ? r.lead_min : 0), last = Math.min(b * 60, 24 * 60 - r.step_min);
+  const first = a * 60 + (b - a < 24 ? r.lead_min : 0), last = Math.min(b * 60, 24 * 60 - 1);
   for (let plus = 0; plus <= r.days_ahead; plus++) {
-    const times = [];
-    for (let t = first; t <= last; t += r.step_min) if (plus * 1440 + t >= now.min + r.lead_min) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
+    const from = Math.max(first, now.min + r.lead_min - plus * 1440);   // найраніший час цього дня
     const date = dayAt(now.date, plus).toISOString().slice(0, 10);
-    if (times.length) days.push({ date, label: dayLabel(date, plus), times });
+    if (from <= last) days.push({ date, label: dayLabel(date, plus), from, to: last });
   }
   return days;
 }
@@ -191,8 +192,11 @@ function whenState() {
   const days = preSlots(), open = isOpen();
   const later = days.length > 0 && (!open || S.form.later);
   const day = later ? days.find(d => d.date === S.form.day) || days[0] : null;
-  const time = day && day.times.includes(S.form.time) ? S.form.time : '';
-  return { days, open, later, day, time, can: open || days.length > 0 };
+  const min = day ? toMin(S.form.time) : -1;   // клієнт вводить час сам: перевіряємо, чи він у межах
+  const time = day && min >= day.from && min <= day.to ? clock(min) : '';
+  const wrong = !!day && min >= 0 && !time;
+  const range = day ? `з ${clock(day.from)} до ${clock(day.to)}` : '';
+  return { days, open, later, day, time, wrong, range, can: open || days.length > 0 };
 }
 
 /* ───────── отрисовка страницы ───────── */
@@ -645,7 +649,8 @@ function formHTML() {
     ${seg('segWhen', [['now', '⚡ Якнайшвидше'], ['later', '📅 На певний час']], 'now')}
     <div class="fold closed" id="foldWhen"><div>
       <div class="chips2 days" id="dayChips"></div>
-      <select id="fTime" aria-label="Час"></select>
+      <label class="lbl" for="fTime">Ваш час</label>
+      <input id="fTime" type="time">
       <div class="hint" id="whenHint"></div>
     </div></div>
     <div class="ferr" data-err="when"></div>` : ''}
@@ -739,19 +744,25 @@ function syncForm() {
   btn.textContent = w.can ? `${action} · ${money(t.payable)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
   if (S.tried) showErrs(validate());
 }
+function setTime(value) {
+  const w = whenState();
+  if (!w.day) return;
+  S.form.later = true; S.form.day = w.day.date; S.form.time = value; syncForm();
+}
 function syncWhen(w, root, setSeg) {
   setSeg('segWhen', w.later ? 'later' : 'now', ['now', 'later']);
   $$('#segWhen button', root).forEach(b => { b.disabled = b.dataset.v === 'now' ? !w.open : !w.days.length; });
   $('#foldWhen').classList.toggle('closed', !w.later);
   const chips = w.later ? w.days.map(d => `<button type="button" class="chip2${d.date === w.day.date ? ' on' : ''}" data-day="${d.date}">${d.label}</button>`).join('') : '';
   const box = $('#dayChips'); if (box.dataset.html !== chips) { box.dataset.html = chips; box.innerHTML = chips; }
-  const options = w.later ? '<option value="">Оберіть час</option>' + w.day.times.map(t => `<option value="${t}">${t}</option>`).join('') : '';
-  const sel = $('#fTime');   // список не перемальовуємо без потреби, щоб не закривався під пальцем
-  if (sel.dataset.html !== options) { sel.dataset.html = options; sel.innerHTML = options; }
-  sel.value = w.time;
-  $('#whenHint').innerHTML = w.later && w.time
-    ? `Замовлення на <b>${w.day.label.toLowerCase()} о ${w.time}</b> (за київським часом).`
-    : (w.later && !w.open ? 'Зараз зачинено: оберіть, на коли приготувати.' : '');
+  const inp = $('#fTime');
+  if (w.later) { inp.min = clock(w.day.from); inp.max = clock(w.day.to); }
+  if (document.activeElement !== inp) inp.value = S.form.time;   // поки клієнт вводить, поле не чіпаємо
+  inp.classList.toggle('invalid', w.later && w.wrong);
+  $('#whenHint').innerHTML = !w.later ? ''
+    : w.time ? `Замовлення на <b>${w.day.label.toLowerCase()} о ${w.time}</b> (за київським часом).`
+    : w.wrong ? `⚠️ На цей час не встигнемо або ми зачинені. Можна <b>${w.range}</b>.`
+    : `Поставте будь-який зручний час <b>${w.range}</b>.`;
 }
 function validate() {
   const f = S.form, t = formTotals(), e = {};
@@ -767,7 +778,7 @@ function validate() {
     else if (f.cash < t.payable) e.cash = `Сума менша за замовлення (${money(t.payable)})`;
   }
   const w = whenState();
-  if (w.later && !w.time) e.when = 'Оберіть час';
+  if (w.later && !w.time) e.when = w.wrong ? `Оберіть час ${w.range}` : 'Вкажіть час';
   if (!w.can) e.closed = `Замовлення приймаємо щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}`;
   return e;
 }
@@ -898,12 +909,13 @@ function bindGlobal() {
     else if (t.id === 'fComment') S.form.comment = t.value;
     else if (t.id === 'fCash') S.form.cash = Math.min(Number(t.value.replace(/\D/g, '')) || 0, 999999);
     else if (t.id === 'q') { filter(t.value); return; }
+    else if (t.id === 'fTime') { setTime(t.value); return; }
     else return;
     saveForm(); syncForm();
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'fAddr') calcDelivery();
-    if (e.target.id === 'fTime') { S.form.later = true; S.form.day = whenState().day.date; S.form.time = e.target.value; syncForm(); }
+    if (e.target.id === 'fTime') setTime(e.target.value);
   });
   document.addEventListener('focusout', e => {
     if (e.target.id === 'fPhone') { const p = normPhone(e.target.value); if (p) { e.target.value = fmtPhone(p); S.form.phone = e.target.value; saveForm(); } }
