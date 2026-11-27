@@ -163,7 +163,7 @@ button.chip { font: inherit; cursor: pointer; }
 /* ───────── меню ───────── */
 .sec { padding-top: 10px; }
 .sec h2 { display: flex; align-items: center; gap: 10px; margin: 10px 2px 12px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
-.sec h2 small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+.sec h2 small { margin-left: auto; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
 .se { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--grad-soft); font-size: 20px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 520px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

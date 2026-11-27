@@ -1617,28 +1617,28 @@
    "name": "Грецький салат",
    "price": 180,
    "description": "Порція 300 г",
-   "photo": ""
+   "photo": "https://images.unsplash.com/photo-1663870610965-9001075812be?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p84": {
    "id": "p84",
    "name": "Овочева нарізка",
    "price": 140,
    "description": "Порція 300 г",
-   "photo": ""
+   "photo": "https://images.unsplash.com/photo-1641919105784-f0838a756e58?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p85": {
    "id": "p85",
    "name": "Помідор по-італійськи",
    "price": 160,
    "description": "Порція 300 г",
-   "photo": ""
+   "photo": "https://images.unsplash.com/photo-1595587870672-c79b47875c6a?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p86": {
    "id": "p86",
    "name": "Салат Цезар",
    "price": 190,
    "description": "Порція 250 г",
-   "photo": ""
+   "photo": "https://images.unsplash.com/photo-1669283714145-f97867f6c238?w=700&h=525&fit=crop&fm=jpg&q=75"
   }
  },
  "ingredients": {
@@ -1785,5 +1785,5 @@
    "greens"
   ]
  },
- "version": "125d5872"
+ "version": "894867a4"
 }
