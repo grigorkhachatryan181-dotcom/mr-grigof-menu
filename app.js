@@ -53,12 +53,13 @@ const BONUS_ON = BP > 0;
 const S = {
   menu: null,
   cart: store.get('cart', {}),
-  form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false }, store.get('form', {})),
+  form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false, later: false, day: '', time: '' }, store.get('form', {})),
   sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
   opts: { r: [], a: [] },   // зміни складу у відкритій картці страви: r — прибрати, a — додати
 };
 S.form.cash = 0;
 S.form.useBonus = false;   // списання бонусів вмикають щоразу заново, у збереженій формі цього немає
+S.form.later = false; S.form.day = ''; S.form.time = '';   // час передзамовлення теж обирають щоразу заново
 if (!PAY.includes(S.form.pay)) S.form.pay = PAY[0];
 
 // бот присылает в ссылке номер последнего заказа: если он новый — кошик уже оформлен, очищаем
@@ -150,6 +151,50 @@ function isOpen() {
 }
 const hh = n => String(n).padStart(2, '0') + ':00';
 
+/* ── передзамовлення: доступні дні й час. Той самий розрахунок, що в bot/preorders.py (остаточно перевіряє бот) ── */
+const WEEKDAYS = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const pad = n => String(n).padStart(2, '0');
+function kyivNow() {
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    return { date: `${p.year}-${p.month}-${p.day}`, min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+  } catch (e) {
+    const d = new Date();
+    return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, min: d.getHours() * 60 + d.getMinutes() };
+  }
+}
+const dayAt = (date, plus) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + plus); return d; };
+function dayLabel(date, plus) {
+  if (plus === 0) return 'Сьогодні';
+  if (plus === 1) return 'Завтра';
+  const d = new Date(date + 'T12:00:00Z');
+  return `${WEEKDAYS[d.getUTCDay()]} ${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
+}
+function preSlots() {
+  const r = S.menu.delivery.preorder;
+  if (!r) return [];
+  const [a, b] = S.menu.delivery.order_hours, now = kyivNow(), days = [];
+  const first = a * 60 + (b - a < 24 ? r.lead_min : 0), last = Math.min(b * 60, 24 * 60 - r.step_min);
+  for (let plus = 0; plus <= r.days_ahead; plus++) {
+    const times = [];
+    for (let t = first; t <= last; t += r.step_min) if (plus * 1440 + t >= now.min + r.lead_min) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
+    const date = dayAt(now.date, plus).toISOString().slice(0, 10);
+    if (times.length) days.push({ date, label: dayLabel(date, plus), times });
+  }
+  return days;
+}
+const canPreorder = () => preSlots().length > 0;
+// коли клієнт хоче отримати замовлення: later — на певний час (коли кафе зачинене, інакше не можна)
+function whenState() {
+  const days = preSlots(), open = isOpen();
+  const later = days.length > 0 && (!open || S.form.later);
+  const day = later ? days.find(d => d.date === S.form.day) || days[0] : null;
+  const time = day && day.times.includes(S.form.time) ? S.form.time : '';
+  return { days, open, later, day, time, can: open || days.length > 0 };
+}
+
 /* ───────── отрисовка страницы ───────── */
 function qtyHTML(id, size = '') {
   const n = S.cart[id] || 0;
@@ -180,7 +225,7 @@ function renderChips() {
   const d = S.menu.delivery, open = isOpen(), [a, b] = d.order_hours;
   const street = String(S.menu.cafe.address).replace(/^Одеса,\s*/, '');
   $('#chips').innerHTML =
-    `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${open ? `Приймаємо до ${hh(b)}` : `Зачинено · відкриємося о ${hh(a)}`}</span>` +
+    `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${open ? `Приймаємо до ${hh(b)}` : canPreorder() ? 'Зачинено · можна передзамовити' : `Зачинено · відкриємося о ${hh(a)}`}</span>` +
     (BONUS_ON ? `<button class="chip bonus" data-acct>${ACC.reg ? `🎁 ${ACC.bal} ₴ бонусів` : `🎁 ${BP}% бонусами`}</button>` : '') +
     `<span class="chip">🛵 <b>${esc(d.delivery_time)}</b></span>` +
     `<span class="chip">📍 ${esc(street)}</span>`;
@@ -423,7 +468,8 @@ function infoHTML() {
   return head('Доставка й оплата') + `<div class="sh-body info">
     <div class="icard"><div class="ih">⏰ Години</div>
       <div class="irow"><span>Приймаємо замовлення</span><b>щодня ${hh(a)}–${hh(b)}</b></div>
-      <div class="irow"><span>Доставка</span><b>${esc(d.delivery_hours)}</b></div></div>
+      <div class="irow"><span>Доставка</span><b>${esc(d.delivery_hours)}</b></div>
+      ${d.preorder ? `<p class="ip">📅 Можна замовити на певний день і час, до ${d.preorder.days_ahead} днів наперед.</p>` : ''}</div>
     <div class="icard"><div class="ih">🛵 Доставка</div>
       <div class="irow"><span>Час</span><b>${esc(d.delivery_time)}</b></div>${zones}
       <p class="ip">🧳 Привозимо в термосумках</p></div>
@@ -486,13 +532,13 @@ function cartHTML() {
       <div class="li"><b>${esc(it.name)}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${money(unit)} / шт.</span></div>${qtyHTML(key, 'sm')}</div>`;
   }).join('');
   const { sum } = totals();
-  const open = isOpen();
+  const open = isOpen(), can = open || canPreorder();
   return head('🛒 Ваш кошик') + `<div class="sh-body">
     <div class="lines">${rows}</div>
     <div class="sumbox"><div class="sr t"><span>Разом</span><span data-sum>${money(sum)}</span></div>
       <div class="sr"><span>Доставку врахуємо на наступному кроці</span></div></div>
-    ${open ? '' : `<div class="note">🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}.</div>`}
-    <button class="cta" data-next ${open ? '' : 'disabled'}>Оформити замовлення · <span data-sum>${money(sum)}</span></button>
+    ${open ? '' : can ? '<div class="note">🌙 Зараз зачинено, але можна оформити передзамовлення на зручний час.</div>' : `<div class="note">🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}.</div>`}
+    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? 'Оформити замовлення' : 'Передзамовити'} · <span data-sum>${money(sum)}</span></button>
   </div>`;
 }
 function cartChanged(key, next) {
@@ -595,6 +641,15 @@ function formHTML() {
     </div></div>
     <div class="fold" id="foldPickup"><div><div class="note">📍 Самовивіз: <b>${esc(S.menu.cafe.address)}</b></div></div></div>
 
+    ${d.preorder ? `<label class="lbl">Коли?</label>
+    ${seg('segWhen', [['now', '⚡ Якнайшвидше'], ['later', '📅 На певний час']], 'now')}
+    <div class="fold closed" id="foldWhen"><div>
+      <div class="chips2 days" id="dayChips"></div>
+      <select id="fTime" aria-label="Час"></select>
+      <div class="hint" id="whenHint"></div>
+    </div></div>
+    <div class="ferr" data-err="when"></div>` : ''}
+
     <label class="lbl" for="fPhone">Телефон</label>
     <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="098 123 45 67" value="${esc(f.phone)}">
     <div class="ferr" data-err="phone"></div>
@@ -633,6 +688,8 @@ function syncForm() {
   $('#foldDelivery').classList.toggle('closed', f.type !== 'delivery');
   $('#foldPickup').classList.toggle('closed', f.type !== 'pickup');
   $$('.zone', root).forEach(z => z.classList.toggle('on', z.dataset.zone === f.zone));
+  const w = whenState();
+  if ($('#segWhen', root)) syncWhen(w, root, setSeg);
   // оплата картой/онлайн недоступна, если цена доставки неизвестна
   const payBtns = $$('#segPay button', root);
   const cardOk = t.known || t.later;
@@ -675,11 +732,26 @@ function syncForm() {
     <div class="sr"><span>Доставка</span><b>${feeText}</b></div>
     ${t.bonus ? `<div class="sr"><span>🎁 Бонусами</span><b>−${money(t.bonus)}</b></div>` : ''}
     <div class="sr t"><span>До сплати</span><span>${money(t.payable)}${t.known ? '' : ' + доставка'}</span></div>`;
-  const btn = $('#submit'), open = isOpen();
-  btn.disabled = !open || !totals().n;
+  const btn = $('#submit');
+  btn.disabled = !w.can || !totals().n;
   const label = t.status === 'loading' ? 'Рахуємо доставку…' : t.status === 'error' ? 'Далі: ціна доставки' : 'Оформити замовлення';
-  btn.textContent = open ? `${label} · ${money(t.payable)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
+  const action = w.later && t.status !== 'loading' && t.status !== 'error' ? 'Передзамовити' : label;
+  btn.textContent = w.can ? `${action} · ${money(t.payable)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
   if (S.tried) showErrs(validate());
+}
+function syncWhen(w, root, setSeg) {
+  setSeg('segWhen', w.later ? 'later' : 'now', ['now', 'later']);
+  $$('#segWhen button', root).forEach(b => { b.disabled = b.dataset.v === 'now' ? !w.open : !w.days.length; });
+  $('#foldWhen').classList.toggle('closed', !w.later);
+  const chips = w.later ? w.days.map(d => `<button type="button" class="chip2${d.date === w.day.date ? ' on' : ''}" data-day="${d.date}">${d.label}</button>`).join('') : '';
+  const box = $('#dayChips'); if (box.dataset.html !== chips) { box.dataset.html = chips; box.innerHTML = chips; }
+  const options = w.later ? '<option value="">Оберіть час</option>' + w.day.times.map(t => `<option value="${t}">${t}</option>`).join('') : '';
+  const sel = $('#fTime');   // список не перемальовуємо без потреби, щоб не закривався під пальцем
+  if (sel.dataset.html !== options) { sel.dataset.html = options; sel.innerHTML = options; }
+  sel.value = w.time;
+  $('#whenHint').innerHTML = w.later && w.time
+    ? `Замовлення на <b>${w.day.label.toLowerCase()} о ${w.time}</b> (за київським часом).`
+    : (w.later && !w.open ? 'Зараз зачинено: оберіть, на коли приготувати.' : '');
 }
 function validate() {
   const f = S.form, t = formTotals(), e = {};
@@ -694,22 +766,24 @@ function validate() {
     if (f.cash > 50000) e.cash = 'Занадто велика сума';
     else if (f.cash < t.payable) e.cash = `Сума менша за замовлення (${money(t.payable)})`;
   }
-  if (!isOpen()) e.closed = `Замовлення приймаємо щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}`;
+  const w = whenState();
+  if (w.later && !w.time) e.when = 'Оберіть час';
+  if (!w.can) e.closed = `Замовлення приймаємо щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}`;
   return e;
 }
 function showErrs(errs) {
   $$('[data-err]').forEach(el => { el.textContent = errs[el.dataset.err] || ''; });
-  const map = { zone: '#zones', address: '#fAddr', phone: '#fPhone', cash: '#fCash' };
+  const map = { zone: '#zones', address: '#fAddr', when: '#fTime', phone: '#fPhone', cash: '#fCash' };
   Object.entries(map).forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('invalid', !!errs[k]); });
 }
-function saveForm() { const { cash, useBonus, ...rest } = S.form; store.set('form', rest); }
+function saveForm() { const { cash, useBonus, later, day, time, ...rest } = S.form; store.set('form', rest); }
 function seenFee() {
   const q = currentQuote();
   if (!q) return undefined;
   return q.status === 'ok' ? q.fee : (q.status === 'unknown' ? 'operator' : undefined);
 }
 function buildPayload() {
-  const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus;
+  const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus, w = whenState();
   return {
     v: 1, mv: S.menu.version || '',
     items: Object.entries(S.cart).filter(([k]) => itemOf(k)).map(([k, q]) => {
@@ -721,6 +795,7 @@ function buildPayload() {
     phone, comment: (f.comment || '').trim(),
     pay: f.pay, cash: f.pay === 'cash' && f.cash > 0 ? f.cash : null,
     seen: seenFee(),   // яку доставку показав застосунок: бот порівняє зі своєю
+    when: w.later && w.time ? `${w.day.date} ${w.time}` : undefined,   // передзамовлення (київський час); бот перевірить
     bonus: bonus > 0 ? bonus : undefined,   // скільки бонусів списати; бот сам перевірить баланс і правила
   };
 }
@@ -739,7 +814,7 @@ function submit() {
   if (Object.keys(errs).length) {
     showErrs(errs); haptic('warning');
     const btn = $('#submit'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
-    const first = ['zone', 'address', 'phone', 'pay', 'cash'].find(k => errs[k]);
+    const first = ['zone', 'address', 'when', 'phone', 'pay', 'cash'].find(k => errs[k]);
     const target = first && $(`[data-err="${first}"]`);
     if (target) target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     return;
@@ -806,11 +881,13 @@ function bindGlobal() {
     if (sg && !sg.disabled) {
       const id = sg.parentElement.id;
       if (id === 'segType') S.form.type = sg.dataset.v;
+      else if (id === 'segWhen') S.form.later = sg.dataset.v === 'later';
       else if (id === 'segPay') { S.form.pay = sg.dataset.v; if (S.form.pay !== 'cash') S.form.cash = 0; }
       haptic('light'); saveForm(); syncForm(); return;
     }
     if (el.closest('[data-quote]')) { haptic('light'); calcDelivery(); return; }
     const zone = el.closest('[data-zone]'); if (zone) { S.form.zone = zone.dataset.zone; haptic('light'); saveForm(); syncForm(); calcDelivery(); return; }
+    const dayBtn = el.closest('[data-day]'); if (dayBtn) { S.form.day = dayBtn.dataset.day; haptic('light'); syncForm(); return; }
     const cash = el.closest('[data-cash]'); if (cash) { S.form.cash = Number(cash.dataset.cash); haptic('light'); syncForm(); return; }
   });
 
@@ -824,7 +901,10 @@ function bindGlobal() {
     else return;
     saveForm(); syncForm();
   });
-  document.addEventListener('change', e => { if (e.target.id === 'fAddr') calcDelivery(); });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'fAddr') calcDelivery();
+    if (e.target.id === 'fTime') { S.form.later = true; S.form.day = whenState().day.date; S.form.time = e.target.value; syncForm(); }
+  });
   document.addEventListener('focusout', e => {
     if (e.target.id === 'fPhone') { const p = normPhone(e.target.value); if (p) { e.target.value = fmtPhone(p); S.form.phone = e.target.value; saveForm(); } }
   });

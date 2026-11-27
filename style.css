@@ -327,12 +327,12 @@ button.chip { font: inherit; cursor: pointer; }
 /* форма */
 .lbl { display: block; margin: 16px 2px 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .lbl small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); }
-input, textarea {
+input, textarea, select {
   display: block; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--input); color: var(--text);
   font: 500 16px var(--font); outline: none; resize: none; transition: border-color .25s, box-shadow .25s, background .25s;
 }
 input::placeholder, textarea::placeholder { color: var(--faint); }
-input:focus, textarea:focus { border-color: #ff7a45; box-shadow: 0 0 0 4px rgba(255, 122, 69, .18); }
+input:focus, textarea:focus, select:focus { border-color: #ff7a45; box-shadow: 0 0 0 4px rgba(255, 122, 69, .18); }
 .invalid { border-color: #ff4d6d !important; box-shadow: 0 0 0 4px rgba(255, 77, 109, .16) !important; animation: shake .4s; }
 .ferr { min-height: 0; margin: 6px 4px 0; font-size: 13px; color: #ff6b86; }
 .ferr:empty { display: none; }
@@ -343,6 +343,12 @@ input:focus, textarea:focus { border-color: #ff7a45; box-shadow: 0 0 0 4px rgba(
 .seg button { position: relative; z-index: 1; padding: 13px 6px; border: 0; border-radius: 15px; background: transparent; color: var(--muted); font: 700 14px var(--font); cursor: pointer; transition: color .3s; }
 .seg button.on { color: #fff; }
 .seg button:disabled { opacity: .4; cursor: default; }
+
+/* передзамовлення: «Коли?», дні й час */
+#segWhen button { font-size: 13px; }
+#foldWhen .days { margin-top: 10px; }
+select { -webkit-appearance: none; appearance: none; cursor: pointer; text-align: center; }
+select option { background: var(--sheet); color: var(--text); }
 
 .zones { display: flex; flex-direction: column; gap: 8px; }
 .zone { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--input); color: var(--text); font: 600 15px var(--font); text-align: left; cursor: pointer; transition: border-color .3s, background .3s, transform .25s var(--spring); }

@@ -15,6 +15,12 @@
   ],
   "delivery_hours": "щодня цілодобово",
   "delivery_time": "45–60 хвилин",
+  "preorder": {
+   "days_ahead": 7,
+   "step_min": 30,
+   "lead_min": 60,
+   "remind_min": 60
+  },
   "zones": [
    {
     "id": "kotovskogo",
@@ -1780,5 +1786,5 @@
    "greens"
   ]
  },
- "version": "2ab90280"
+ "version": "0902d638"
 }
