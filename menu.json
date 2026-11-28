@@ -14,7 +14,7 @@
    24
   ],
   "delivery_hours": "щодня цілодобово",
-  "delivery_time": "45–60 хвилин",
+  "delivery_time": "1 година ± 15 хв",
   "preorder": {
    "days_ahead": 7,
    "lead_min": 60,
@@ -1809,5 +1809,5 @@
    "greens"
   ]
  },
- "version": "19ce7938"
+ "version": "de655337"
 }
