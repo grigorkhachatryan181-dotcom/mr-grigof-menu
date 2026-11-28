@@ -1447,21 +1447,21 @@
    "name": "Кока-Кола 0,5 л",
    "price": 50,
    "description": "0,5 літра",
-   "photo": "https://images.unsplash.com/photo-1770324920956-312012e91f1d?w=700&h=525&fit=crop&fm=jpg&q=75"
+   "photo": "https://img3.zakaz.ua/4ee8a7658ff843319fa4eba134835e19/1752480897-s350x350.jpg"
   },
   "p65": {
    "id": "p65",
    "name": "Фанта 0,5 л",
    "price": 45,
    "description": "0,5 літра",
-   "photo": "https://static.tildacdn.one/stor6231-6239-4537-b231-633230646436/98498735.png"
+   "photo": "https://img2.zakaz.ua/8ce82bc201ca477f8dad9be7587b5367/1785813104-s350x350.jpg"
   },
   "p66": {
    "id": "p66",
    "name": "Вода Dorna 0,5 л",
    "price": 30,
    "description": "0,5 літра",
-   "photo": ""
+   "photo": "https://auchan.vtexassets.com/arquivos/ids/345182-600-600"
   },
   "p87": {
    "id": "p87",
@@ -1482,7 +1482,7 @@
    "name": "Сік Cappy",
    "price": 150,
    "description": "",
-   "photo": ""
+   "photo": "https://img2.zakaz.ua/fb2026269d2a423a94ffb0591ded8375/1751433929-s350x350.jpg"
   },
   "p75": {
    "id": "p75",
@@ -1809,5 +1809,5 @@
    "greens"
   ]
  },
- "version": "44cce2b0"
+ "version": "19ce7938"
 }

@@ -215,7 +215,7 @@ function cardHTML(it, emoji) {
     ? `<button type="button" class="tune" data-open="${it.id}">✎ Склад<i data-mb="${it.id}">${modsCount(it.id)}</i></button>` : '';
   return `<article class="card${qtyOfItem(it.id) ? ' picked' : ''}" data-id="${it.id}">
     <div class="pw">
-      <button class="ph${it.photo ? '' : ' ld'}" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span>${photo}</button>
+      <button class="ph${it.photo ? '' : ' ld'}${packCls(it.photo)}" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span>${photo}</button>
       ${qtyHTML(it.id)}
     </div>
     <div class="cb">
@@ -234,6 +234,8 @@ function renderChips() {
     `<span class="chip">🛵 <b>${esc(d.delivery_time)}</b></span>` +
     `<span class="chip">📍 ${esc(street)}</span>`;
 }
+// фото пляшок на білому тлі з магазинів показуємо цілими, без обрізання
+const packCls = url => (/\.zakaz\.ua\/|\.vtexassets\.com\//.test(url || '') ? ' pack' : '');
 const TAB_NAMES = { burgers: 'Бургери', salads: 'Салати й соуси' };   // короткі підписи кнопок; на сторінці розділу назва повна
 function renderMenu() {
   const m = S.menu;
@@ -407,7 +409,7 @@ function dishHTML() {
   const compText = comp.length ? cap(comp.map(ingName).join(', ')) : '';
   const note = compText && it.description.startsWith(compText) ? it.description.slice(compText.length).replace(/^[.\s]+/, '') : it.description;
   return `<div class="sh-body dish">
-    <div class="dh"><span class="ph-fb">${emojiOf(it.id)}</span>${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}">` : ''}
+    <div class="dh${packCls(it.photo)}"><span class="ph-fb">${emojiOf(it.id)}</span>${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}">` : ''}
       <button class="x" data-close aria-label="Закрити">${I.x}</button></div>
     <h2>${esc(it.name)}</h2>
     ${note ? `<p>${esc(note)}</p>` : ''}
@@ -532,7 +534,7 @@ function cartHTML() {
   const rows = keys.map(key => {
     const it = itemOf(key), n = S.cart[key], unit = unitPrice(key), changed = modsText(key);
     const photo = it.photo ? `<img src="${esc(it.photo)}" alt="" loading="lazy">` : `<span class="ph-fb">${emojiOf(it.id)}</span>`;
-    return `<div class="line" data-id="${key}"><div class="lt${it.photo ? '' : ' ld'}">${photo}</div>
+    return `<div class="line" data-id="${key}"><div class="lt${it.photo ? '' : ' ld'}${packCls(it.photo)}">${photo}</div>
       <div class="li"><b>${esc(it.name)}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${money(unit)} / шт.</span></div>${qtyHTML(key, 'sm')}</div>`;
   }).join('');
   const { sum } = totals();
