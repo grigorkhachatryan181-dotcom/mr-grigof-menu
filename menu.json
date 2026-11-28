@@ -230,9 +230,12 @@
    "id": "drinks",
    "title": "🥤 Напої",
    "items": [
+    "p87",
     "p64",
+    "p88",
     "p65",
-    "p66"
+    "p66",
+    "p89"
    ]
   }
  ],
@@ -1441,9 +1444,9 @@
   },
   "p64": {
    "id": "p64",
-   "name": "Кока-Кола 1 л",
+   "name": "Кока-Кола 0,5 л",
    "price": 45,
-   "description": "1 літр",
+   "description": "0,5 літра",
    "photo": "https://static.tildacdn.one/stor3461-6633-4962-a533-393934363435/87933460.jpg"
   },
   "p65": {
@@ -1455,10 +1458,31 @@
   },
   "p66": {
    "id": "p66",
-   "name": "Аква Мінерале 0,5 л",
+   "name": "Вода Dorna 0,5 л",
    "price": 30,
    "description": "0,5 літра",
-   "photo": "https://static.tildacdn.one/tild3666-3861-4663-a662-373861323434/photo.jpg"
+   "photo": ""
+  },
+  "p87": {
+   "id": "p87",
+   "name": "Кока-Кола 0,33 л",
+   "price": 45,
+   "description": "0,33 літра",
+   "photo": "https://static.tildacdn.one/stor3461-6633-4962-a533-393934363435/87933460.jpg"
+  },
+  "p88": {
+   "id": "p88",
+   "name": "Фанта 0,33 л",
+   "price": 45,
+   "description": "0,33 літра",
+   "photo": "https://static.tildacdn.one/stor6231-6239-4537-b231-633230646436/98498735.png"
+  },
+  "p89": {
+   "id": "p89",
+   "name": "Сік Cappy",
+   "price": 150,
+   "description": "",
+   "photo": ""
   },
   "p75": {
    "id": "p75",
@@ -1785,5 +1809,5 @@
    "greens"
   ]
  },
- "version": "894867a4"
+ "version": "d408c7ae"
 }
