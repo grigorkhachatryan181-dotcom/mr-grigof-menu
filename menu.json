@@ -1445,9 +1445,9 @@
   "p64": {
    "id": "p64",
    "name": "Кока-Кола 0,5 л",
-   "price": 45,
+   "price": 50,
    "description": "0,5 літра",
-   "photo": "https://static.tildacdn.one/stor3461-6633-4962-a533-393934363435/87933460.jpg"
+   "photo": "https://images.unsplash.com/photo-1770324920956-312012e91f1d?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p65": {
    "id": "p65",
@@ -1468,14 +1468,14 @@
    "name": "Кока-Кола 0,33 л",
    "price": 45,
    "description": "0,33 літра",
-   "photo": "https://static.tildacdn.one/stor3461-6633-4962-a533-393934363435/87933460.jpg"
+   "photo": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p88": {
    "id": "p88",
    "name": "Фанта 0,33 л",
    "price": 45,
    "description": "0,33 літра",
-   "photo": "https://static.tildacdn.one/stor6231-6239-4537-b231-633230646436/98498735.png"
+   "photo": "https://images.unsplash.com/photo-1787453712931-2fe6b53d888d?w=700&h=525&fit=crop&fm=jpg&q=75"
   },
   "p89": {
    "id": "p89",
@@ -1809,5 +1809,5 @@
    "greens"
   ]
  },
- "version": "d408c7ae"
+ "version": "44cce2b0"
 }
