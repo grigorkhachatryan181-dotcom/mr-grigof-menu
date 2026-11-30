@@ -89,6 +89,7 @@ function messageBox(placeholder, quick, targets) {
     el('div', { class: 'row' }, targets.map(([label, make]) =>
       button(label, '', () => { const value = text(); if (value) send(make(value)); }))));
 }
+const grn = (amount) => (amount === null || amount === undefined ? 'уточнить кафе' : `${amount} ₴`);
 const badge = (o) => el('span', { class: `badge s-${o.st}` }, o.stl);
 const line = (text, kind) => (text ? el('div', { class: `line ${kind || ''}` }, text) : null);
 const empty = (icon, text) => el('div', { class: 'empty' }, el('div', { class: 'big' }, icon), el('p', {}, text));
@@ -121,6 +122,7 @@ function freeView() {
   return [D.free.map((o) => el('article', { class: 'card' },
     el('div', { class: 'head' }, el('b', {}, `Доставка №${o.id}`), badge(o)),
     line(`📍 ${place(o) || 'район уточнюється'}`, 'strong'),
+    line(`💼 Ваша оплата: ${grn(o.earn)}`, 'earn'),
     line(o.pay), line(o.due && `⏰ ${o.due}`, 'warn'), line(o.t, 'muted'),
     button('✅ Забрати замовлення', 'primary wide', () => send({ a: 'take', o: o.id })))), hidden()];
 }
@@ -141,6 +143,7 @@ function myOrder(o) {
     el('div', { class: 'head' }, el('b', {}, `Доставка №${o.id}`), badge(o)),
     el('div', { class: 'address' }, o.adr || 'Адресу уточніть у кафе'),
     line(place(o), 'muted'),
+    line(`💼 Ваша оплата: ${grn(o.earn)}`, 'earn'),
     el('div', { class: 'row' }, o.adr ? button('🗺 Маршрут', '', () => openMap(o)) : null),
     phoneRow(o.tel),
     line(o.pay, 'pay'), line(o.due && `⏰ ${o.due}`, 'warn'), line(o.t, 'muted'),
@@ -158,8 +161,10 @@ const statCard = (value, label) => el('div', { class: 'stat' }, el('b', {}, valu
 function statsView() {
   return [
     el('div', { class: 'stats' },
+      statCard(`${D.stat.e} ₴`, 'мій заробіток сьогодні'),
       statCard(D.stat.d, 'доставлено сьогодні'),
       statCard(`${D.stat.cash} ₴`, 'готівка за сьогодні'),
+      statCard(`${D.stat.ew} ₴`, 'заробіток за 7 днів'),
       statCard(D.stat.w, 'доставлено за 7 днів')),
     line('«Готівка» — сума доставлених сьогодні замовлень з оплатою готівкою: її треба здати в кафе.', 'muted'),
     el('article', { class: 'card' }, el('div', { class: 'head' }, el('b', {}, 'Написати кафе')),
@@ -211,6 +216,7 @@ function adminOrder(o, opened) {
     el('summary', {},
       el('div', { class: 'head' }, el('b', {}, `№${o.id} · ${o.sum}`), badge(o)),
       line(courier, o.d && !o.cour ? 'warn' : 'muted'),
+      o.d ? line(`💼 Кур'єру: ${grn(o.earn)}`, 'muted') : null,
       line(o.due && `⏰ ${o.due}`, 'warn'), line(o.t, 'muted')),
     statusButtons(o),
     o.eta ? minutePicker(o) : null,
@@ -233,7 +239,8 @@ function courierCard(c) {
     el('summary', {},
       el('div', { class: 'head' }, el('b', {}, c.n), c.off ? el('span', { class: 'badge s-canceled' }, 'вимкнений')
         : el('span', { class: 'badge' }, c.a ? `везе: ${c.a}` : 'вільний')),
-      line(`Сьогодні: ${c.d} · готівка ${c.cash} ₴ · за 7 днів: ${c.w}`, 'muted')),
+      line(`Сьогодні: ${c.d} доставок · заробіток ${c.e} ₴ · готівка ${c.cash} ₴`, 'muted'),
+      line(`За 7 днів: ${c.w} доставок · заробіток ${c.ew} ₴`, 'muted')),
     section('Написати', messageBox('Повідомлення кур\'єру', [], [['Надіслати', (t) => ({ a: 'msg_courier', u: c.id, t })]])),
     c.off
       ? button('✅ Повернути доступ', 'primary wide', () => send({ a: 'block', u: c.id, v: false }))
@@ -248,6 +255,109 @@ function couriersView() {
     D.couriers.length ? D.couriers.map(courierCard)
       : empty('🛵', 'Кур\'єрів ще немає. Додайте людину в групу кур\'єрів: вона з\'явиться тут, коли натисне Start у боті.'),
   ];
+}
+
+function payCard() {
+  const number = (value, max) => el('input', { type: 'number', inputmode: 'numeric', min: '0', max: String(max), value: String(value) });
+  const base = number(D.rate ? D.rate.base : 80, 5000);
+  const perKm = number(D.rate ? D.rate.per_km : 10, 500);
+  const radio = (checked) => el('input', { type: 'radio', name: 'rate', checked });
+  const full = radio(!D.rate);
+  const own = radio(Boolean(D.rate));
+  [base, perKm].forEach((input) => input.addEventListener('input', () => { own.checked = true; }));
+  const save = button('💾 Зберегти оплату', 'primary wide', () => {
+    if (full.checked) {
+      if (!D.rate) { toast('Нічого не змінено'); return; }
+      send({ a: 'payrate', v: null });
+      return;
+    }
+    const a = base.value === '' ? NaN : Number(base.value);
+    const b = perKm.value === '' ? NaN : Number(perKm.value);
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || a > 5000 || b < 0 || b > 500) {
+      toast('Перевірте суми: база 0–5000, за км 0–500'); return;
+    }
+    send({ a: 'payrate', v: { base: a, per_km: b } });
+  });
+  return el('article', { class: 'card' },
+    el('div', { class: 'head' }, el('b', {}, '💼 Оплата кур\'єру за доставку')),
+    el('label', { class: 'check' }, full, ' Уся вартість доставки, яку платить клієнт'),
+    el('label', { class: 'check' }, own, ' Свій тариф'),
+    el('div', { class: 'prep' }, el('span', {}, 'За виїзд, ₴'), base),
+    el('div', { class: 'prep' }, el('span', {}, 'За кожен розпочатий км, ₴'), perKm),
+    line('Щоб платити однакову суму за будь-яку доставку, поставте 0 ₴ за км. Уже взятих замовлень зміна не чіпає.', 'muted'),
+    save);
+}
+
+/* ───────── калькулятор адреси (для кур'єра й адміна) ─────────
+   Той самий розрахунок, що в меню клієнта (delivery.js). Нічого не надсилає боту й не закриває застосунок. */
+const FILES_VERSION = ((document.currentScript && document.currentScript.src) || '').split('v=')[1] || '';
+let deliveryRules = null;
+async function loadDeliveryRules() {
+  if (deliveryRules) return deliveryRules;
+  const response = await fetch(`menu.json?v=${FILES_VERSION}`);
+  if (!response.ok) throw new Error('menu');
+  deliveryRules = (await response.json()).delivery;
+  return deliveryRules;
+}
+function courierShare(fee, km) {
+  if (!D.rate) return fee;
+  return D.rate.per_km ? window.MGDelivery.distanceFee(km, D.rate.base, D.rate.per_km) : D.rate.base;
+}
+function calcView() {
+  let zone = '';
+  const zones = el('div', { class: 'chips' }, line('Завантажую райони…', 'muted'));
+  const address = el('input', { type: 'text', class: 'full', maxlength: '200', autocomplete: 'off', enterkeyhint: 'search', placeholder: 'Вулиця і номер будинку' });
+  const result = el('div', { class: 'result', 'aria-live': 'polite' });
+  const say = (...kids) => result.replaceChildren(...kids.filter(Boolean));
+  const loadZones = async () => {
+    try {
+      const rules = await loadDeliveryRules();
+      zones.replaceChildren(...rules.zones.map((z) => el('button', { type: 'button', class: 'chip', onclick: (e) => {
+        zone = z.id;
+        [...zones.children].forEach((c) => c.classList.toggle('on', c === e.currentTarget));
+        say();
+        haptic();
+      } }, z.title)));
+    } catch (e) {
+      zones.replaceChildren(button('Не вдалося завантажити райони. Спробувати ще', '', loadZones));
+    }
+  };
+  let busy = false;
+  const run = async () => {
+    if (busy) return;
+    if (!zone) { toast('Виберіть район'); return; }
+    if (!address.value.trim()) { toast('Напишіть вулицю і номер будинку'); return; }
+    busy = true;
+    address.blur();
+    say(line('⏳ Рахую…', 'muted'));
+    const rules = await loadDeliveryRules();
+    const found = await window.MGDelivery.quote(rules, zone, address.value);
+    busy = false;
+    if (found.status === 'ok') {
+      const z = rules.zones.find((x) => x.id === zone);
+      say(
+        line(`📍 ${found.found || address.value}`, 'strong'),
+        line(`🛣 Відстань дорогою: ${found.km} км${found.approx ? ' (приблизно, до вулиці)' : ''}`),
+        line(`🚚 Доставка для клієнта: ${found.fee} ₴`, 'pay'),
+        line(`💼 ${D.r === 'a' ? 'Кур\'єру' : 'Ваша оплата'}: ${grn(courierShare(found.fee, found.km))}`, 'earn'),
+        button('🗺 Маршрут', 'wide', () => openMap({ adr: address.value, city: z.city || 'Одеса' })));
+    } else if (found.status === 'outside') {
+      say(line('⛔ За цією адресою кафе не доставляє.', 'warn'));
+    } else if (found.status === 'error') {
+      say(line('⚠️ Карта не відповіла. Спробуйте ще раз за кілька секунд.', 'warn'));
+    } else {
+      say(line(found.noHouse ? '⚠️ Додайте номер будинку, наприклад: Паустовського 10.'
+        : '⚠️ Такої адреси на карті в цьому районі не знайшлося. Перевірте вулицю, номер і район.', 'warn'));
+    }
+  };
+  address.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  loadZones();
+  return [el('article', { class: 'card' },
+    el('div', { class: 'head' }, el('b', {}, '🧮 Порахувати доставку за адресою')),
+    line('1. Район', 'muted'), zones,
+    line('2. Адреса', 'muted'), address,
+    button('Порахувати', 'primary wide', run), result),
+  line('У карти передаються лише вулиця, номер будинку й населений пункт. Карти © OpenStreetMap.', 'muted')];
 }
 
 function prepView() {
@@ -270,7 +380,7 @@ function prepView() {
     if (!Object.keys(changed).length) { toast('Нічого не змінено'); return; }
     send({ a: 'prep', v: changed });
   });
-  return [el('article', { class: 'card' },
+  return [payCard(), el('article', { class: 'card' },
     el('div', { class: 'head' }, el('b', {}, 'Стандартний час приготування, хв')),
     line('0 і 0 — не писати час для розділу. Якщо в замовленні кілька розділів, береться найдовший.', 'muted'),
     rows.map((r) => r.node), save),
@@ -281,10 +391,10 @@ function prepView() {
 function tabsFor() {
   if (D.r === 'a') {
     return [['orders', `Замовлення · ${D.orders.length + (D.more || 0)}`, ordersView],
-      ['couriers', 'Кур\'єри', couriersView], ['prep', 'Час', prepView]];
+      ['couriers', 'Кур\'єри', couriersView], ['calc', '🧮 Адреса', calcView], ['prep', '⚙️', prepView]];
   }
   return [['free', `Вільні · ${D.free.length}`, freeView], ['mine', `Мої · ${D.mine.length}`, mineView],
-    ['stats', 'Підсумок', statsView]];
+    ['calc', '🧮 Адреса', calcView], ['stats', 'Підсумок', statsView]];
 }
 
 async function start() {
