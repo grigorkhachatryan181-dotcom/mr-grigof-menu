@@ -38,10 +38,388 @@ const I = {
   back: SVG('<path d="M15 5l-7 7 7 7"/>', 20, 2.4),
 };
 
+/* ───────── мови: українська (типова) й англійська ─────────
+   Усі написи застосунку — тут (tests/test_client_lang.py перевіряє, що кожен ключ є обома мовами).
+   Назви страв, склад, розділи й райони — у menu_en.json (scripts/build_webapp.py робить його з bot/menu_en.json). */
+const I18N = /*I18N-BEGIN*/{
+ "uk": {
+  "doc_title": "Mr.Grigof — меню",
+  "subtitle": "Піца · Шаурма · Шашлик · Одеса",
+  "lang_label": "Мова",
+  "acct_aria": "Мій кабінет і бонуси",
+  "info_title": "Доставка й оплата",
+  "search_aria": "Пошук страв",
+  "search_ph": "Знайти страву…",
+  "cats_aria": "Категорії",
+  "not_found": "Нічого не знайшли. Спробуйте інше слово.",
+  "cart_aria": "Відкрити кошик",
+  "cart_bar": "Мій кошик",
+  "sending": "Відправляємо замовлення…",
+  "sending_sub": "Ще мить — і воно у боті",
+  "pay_cash": "💵 Готівка",
+  "pay_card": "💳 Переказ на картку",
+  "pay_online": "💳 Онлайн",
+  "mods_without": "без: {list}",
+  "mods_add": "додати: {list}",
+  "weekdays": "нд,пн,вт,ср,чт,пт,сб",
+  "today": "Сьогодні",
+  "tomorrow": "Завтра",
+  "today_in": "сьогодні",
+  "tomorrow_in": "завтра",
+  "from_to": "з {from} до {to}",
+  "less": "Менше",
+  "more": "Додати",
+  "tune": "✎ Склад",
+  "details_aria": "{name} — докладніше",
+  "open_until": "Приймаємо до {time}",
+  "closed_preorder": "Зачинено · можна передзамовити",
+  "closed_until": "Зачинено · відкриємося о {time}",
+  "chip_balance": "🎁 {bal} ₴ бонусів",
+  "chip_percent": "🎁 {percent}% бонусами",
+  "tab_burgers": "Бургери",
+  "tab_salads": "Салати й соуси",
+  "dish_forms": "страва,страви,страв",
+  "foot_delivery": "🛵 Доставка: {hours}",
+  "info_button": "ℹ️ Доставка й оплата",
+  "max_qty": "Максимум {n} шт.",
+  "back": "Назад",
+  "close": "Закрити",
+  "composition": "Склад",
+  "tap_to_remove": "натисніть, щоб прибрати",
+  "extras": "Додати",
+  "done_in_cart": "Готово · у кошику {n} шт. = {sum}",
+  "add_to_cart": "Додати до кошика · {sum}",
+  "fee": "Вартість",
+  "distance_rule": "Відстань рахуємо дорогою від кафе, кожен розпочатий кілометр.",
+  "only_areas": "🗺 Доставляємо лише: {areas}.",
+  "maps_credit": "Карти © OpenStreetMap, маршрут OSRM.",
+  "zone_operator": "ціну уточнить оператор",
+  "info_cash": "💵 Готівка — кур'єру або при самовивозі (вкажіть, з якої суми підготувати здачу)",
+  "info_card": "💳 Переказ на картку — номер картки й суму побачите в чаті одразу після замовлення",
+  "info_online": "💳 Онлайн (Apple Pay / Google Pay) — бот надішле рахунок",
+  "hours_head": "⏰ Години",
+  "we_take_orders": "Приймаємо замовлення",
+  "daily": "щодня {from}–{to}",
+  "delivery": "Доставка",
+  "preorder_info": "📅 Можна замовити на певний день і час, до {n} днів наперед.",
+  "delivery_head": "🛵 Доставка",
+  "time": "Час",
+  "thermal": "🧳 Привозимо в термосумках",
+  "pickup_head": "🛍 Самовивіз",
+  "payment_head": "💳 Оплата",
+  "contacts_head": "📞 Контакти",
+  "got_it": "Зрозуміло",
+  "action_stuck": "Не вдалося. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.",
+  "send_error": "Не вдалося відправити. Спробуйте ще раз",
+  "preview_action": "Перегляд у браузері: у Telegram бот продовжить у чаті ✅",
+  "rule_earn": "🎁 Повертаємо <b>{percent}%</b> суми страв бонусами, коли замовлення виконано.",
+  "rule_spend": "💸 Бонусами можна оплатити до <b>{max}%</b> вартості страв (1 бонус = 1 ₴).",
+  "my_account": "Мій кабінет",
+  "balance_head": "🎁 Бонусний рахунок",
+  "hello_name": "Привіт, {name}!",
+  "registered": "Ви зареєстровані.",
+  "how_head": "Як це працює",
+  "how_text": "Бонуси нараховуються самі, а баланс тут оновлюється, коли бот пише вам у чаті.",
+  "delete_account": "Видалити акаунт",
+  "bonuses": "Бонуси",
+  "program_head": "🎁 Бонусна програма",
+  "signup_head": "📝 Як зареєструватися",
+  "signup_how": "Це займе хвилину: натисніть кнопку, поділіться номером Telegram (одним дотиком), напишіть ім'я та пошту.",
+  "signup_consent": "Номер, ім'я та пошту ми зберігаємо для бонусної програми й сповіщень про замовлення. Після видалення акаунта вони й бонуси зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.",
+  "signup": "Зареєструватися",
+  "not_now": "Пізніше",
+  "cart_title": "Кошик",
+  "cart_empty": "Кошик порожній",
+  "cart_empty_text": "Додайте щось смачненьке з меню 😋",
+  "to_menu": "До меню",
+  "each": "{sum} / шт.",
+  "your_cart": "🛒 Ваш кошик",
+  "total": "Разом",
+  "delivery_next_step": "Доставку врахуємо на наступному кроці",
+  "closed_can_preorder": "🌙 Зараз зачинено, але можна оформити передзамовлення на зручний час.",
+  "closed_keep_cart": "🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня {from}–{to}.",
+  "checkout": "Оформити замовлення",
+  "preorder": "Передзамовити",
+  "tariff": "{base} + {perKm} за кожен км",
+  "quote_button": "📍 Порахувати доставку",
+  "quote_loading": "⏳ Рахуємо доставку…",
+  "quote_ok": "📍 Доставка: <b>{fee}</b> · {km} км від кафе<br>Карта знайшла: <b>{found}</b>. Перевірте, що це ваша вулиця.",
+  "quote_approx": "<br><i>Номера будинку на карті немає: пораховано до вулиці.</i>",
+  "decimal": ",",
+  "quote_outside": "🚫 <b>За цією адресою ми не доставляємо.</b> Перевірте район і адресу або оберіть самовивіз.",
+  "quote_no_house": "📍 Не бачу номера будинку: напишіть вулицю і номер. Можна замовити й так: вартість доставки уточнить оператор.",
+  "quote_unknown": "📍 Не вдалося точно знайти цю адресу на карті. Можна замовити й так: вартість доставки уточнить оператор.",
+  "quote_error": "📍 Карта зараз не відповідає. Бот порахує доставку після відправки й покаже суму в чаті.",
+  "pay_on_receipt": "{method} — кур'єру або при самовивозі",
+  "form_title": "Оформлення",
+  "seg_delivery": "🚚 Доставка",
+  "seg_pickup": "🛍 Самовивіз",
+  "area": "Район",
+  "address": "Адреса",
+  "address_ph": "Вулиця, будинок, під'їзд, поверх, квартира",
+  "address_hint": "Спочатку вулиця й номер будинку: суму доставки порахуємо тут одразу ({tariff} дорогою від кафе). Лише вулиця, будинок і район передаються в карти © OpenStreetMap та OSRM.",
+  "pickup_note": "📍 Самовивіз: <b>{address}</b>",
+  "when_label": "Коли?",
+  "asap": "⚡ Якнайшвидше",
+  "at_time": "📅 На певний час",
+  "your_time": "Ваш час",
+  "phone": "Телефон",
+  "comment": "Коментар",
+  "optional": "(необов'язково)",
+  "comment_ph": "Без цибулі, код домофону…",
+  "payment": "Оплата",
+  "change_question": "З якої суми підготувати здачу?",
+  "other_sum": "Інша сума, ₴",
+  "bonus_label": "🎁 Бонуси",
+  "online_note": "💳 Після замовлення бот надішле рахунок: оплата через Apple Pay / Google Pay.",
+  "card_note": "💳 Номер картки й суму до оплати побачите в чаті одразу після замовлення.",
+  "no_change": "Без здачі",
+  "change_ready": "Підготуємо здачу: <b>{sum}</b>",
+  "change_later": "Здачу порахуємо з урахуванням доставки",
+  "keep_bonus": "Не списувати",
+  "use_bonus": "Списати {sum}",
+  "bonus_can_use": "На рахунку <b>{bal} ₴</b>, можна оплатити до {max}% вартості страв. Після виконання замовлення нарахуємо ≈ <b>{earn} ₴</b>.",
+  "bonus_none_yet": "Бонусів на рахунку поки немає. Після виконання замовлення нарахуємо ≈ <b>{earn} ₴</b>.",
+  "bonus_invite": "Зареєструйтесь і отримуйте {percent}% бонусами: з цього замовлення було б ≈ <b>{earn} ₴</b>. <a href=\"#\" data-acct>Зареєструватися</a>",
+  "fee_pickup": "без доставки",
+  "fee_outside": "не доставляємо",
+  "fee_loading": "рахуємо…",
+  "fee_by_address": "за адресою",
+  "fee_operator": "уточнить оператор",
+  "fee_no_area": "— оберіть район",
+  "food": "Страви",
+  "bonus_sum": "🎁 Бонусами",
+  "to_pay": "До сплати",
+  "plus_delivery": " + доставка",
+  "calculating": "Рахуємо доставку…",
+  "next_delivery_price": "Далі: ціна доставки",
+  "closed_now": "Зараз зачинено",
+  "when_chosen": "Замовлення на <b>{day} о {time}</b> (за київським часом).",
+  "when_wrong": "⚠️ На цей час не встигнемо або ми зачинені. Можна <b>{range}</b>.",
+  "when_pick": "Поставте будь-який зручний час <b>{range}</b>.",
+  "err_zone": "Оберіть район доставки",
+  "err_address": "Вкажіть вулицю і номер будинку",
+  "err_phone": "Введіть номер, наприклад 098 123 45 67",
+  "err_outside": "За цією адресою ми не доставляємо",
+  "err_cash_only": "Для цього району доступна лише оплата готівкою",
+  "err_zone_first": "Спочатку оберіть район доставки",
+  "err_cash_big": "Занадто велика сума",
+  "err_cash_small": "Сума менша за замовлення ({sum})",
+  "err_when_range": "Оберіть час {range}",
+  "err_when": "Вкажіть час",
+  "err_closed": "Замовлення приймаємо щодня {from}–{to}",
+  "check_again": "Рахуємо доставку: перевірте суму й натисніть ще раз",
+  "too_big": "Замовлення завелике: приберіть кілька позицій або скоротіть коментар",
+  "confirm_in_chat": "Підтвердіть замовлення в чаті з ботом",
+  "order_stuck": "Не вдалося відправити замовлення. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.",
+  "preview_order": "Перегляд у браузері: у Telegram замовлення піде боту ✅",
+  "load_failed": "Не вдалося завантажити меню",
+  "check_net": "Перевірте інтернет і спробуйте ще раз.",
+  "reload": "Оновити",
+  "order_sent": "✅ Замовлення №{n} надіслано. Стежте за статусом у чаті"
+ },
+ "en": {
+  "doc_title": "Mr.Grigof — menu",
+  "subtitle": "Pizza · Shawarma · Shashlik · Odesa",
+  "lang_label": "Language",
+  "acct_aria": "My account and bonuses",
+  "info_title": "Delivery & payment",
+  "search_aria": "Search dishes",
+  "search_ph": "Find a dish…",
+  "cats_aria": "Categories",
+  "not_found": "Nothing found. Try another word.",
+  "cart_aria": "Open cart",
+  "cart_bar": "My cart",
+  "sending": "Sending your order…",
+  "sending_sub": "One moment and the bot will have it",
+  "pay_cash": "💵 Cash",
+  "pay_card": "💳 Card transfer",
+  "pay_online": "💳 Online",
+  "mods_without": "without: {list}",
+  "mods_add": "add: {list}",
+  "weekdays": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "today_in": "today",
+  "tomorrow_in": "tomorrow",
+  "from_to": "from {from} to {to}",
+  "less": "Fewer",
+  "more": "Add",
+  "tune": "✎ Edit",
+  "details_aria": "{name} — details",
+  "open_until": "Open for orders until {time}",
+  "closed_preorder": "Closed · pre-orders welcome",
+  "closed_until": "Closed · opens at {time}",
+  "chip_balance": "🎁 {bal} ₴ in bonuses",
+  "chip_percent": "🎁 {percent}% back as bonuses",
+  "tab_burgers": "Burgers",
+  "tab_salads": "Salads & sauces",
+  "dish_forms": "dish,dishes",
+  "foot_delivery": "🛵 Delivery: {hours}",
+  "info_button": "ℹ️ Delivery & payment",
+  "max_qty": "Maximum {n} pcs",
+  "back": "Back",
+  "close": "Close",
+  "composition": "Ingredients",
+  "tap_to_remove": "tap to remove",
+  "extras": "Extras",
+  "done_in_cart": "Done · {n} pcs in cart = {sum}",
+  "add_to_cart": "Add to cart · {sum}",
+  "fee": "Fee",
+  "distance_rule": "Distance is measured by road from the cafe; every started kilometer counts.",
+  "only_areas": "🗺 We deliver only to: {areas}.",
+  "maps_credit": "Maps © OpenStreetMap, routing by OSRM.",
+  "zone_operator": "operator confirms the fee",
+  "info_cash": "💵 Cash: to the courier or on pickup (tell us which amount to prepare change for)",
+  "info_card": "💳 Card transfer: you will see the card number and amount in the chat right after ordering",
+  "info_online": "💳 Online (Apple Pay / Google Pay): the bot will send an invoice",
+  "hours_head": "⏰ Hours",
+  "we_take_orders": "We take orders",
+  "daily": "daily {from}–{to}",
+  "delivery": "Delivery",
+  "preorder_info": "📅 You can order for a set day and time, up to {n} days ahead.",
+  "delivery_head": "🛵 Delivery",
+  "time": "Time",
+  "thermal": "🧳 Delivered in thermal bags",
+  "pickup_head": "🛍 Pickup",
+  "payment_head": "💳 Payment",
+  "contacts_head": "📞 Contacts",
+  "got_it": "Got it",
+  "action_stuck": "That didn't work. Close the app and open it again with the “Menu” button at the bottom of the chat.",
+  "send_error": "Couldn't send. Please try again",
+  "preview_action": "Browser preview: in Telegram the bot would continue in the chat ✅",
+  "rule_earn": "🎁 We give back <b>{percent}%</b> of the food total as bonuses once an order is completed.",
+  "rule_spend": "💸 Bonuses can pay for up to <b>{max}%</b> of the food price (1 bonus = 1 ₴).",
+  "my_account": "My account",
+  "balance_head": "🎁 Bonus balance",
+  "hello_name": "Hi, {name}!",
+  "registered": "You are signed up.",
+  "how_head": "How it works",
+  "how_text": "Bonuses are added automatically, and the balance here updates when the bot messages you in the chat.",
+  "delete_account": "Delete account",
+  "bonuses": "Bonuses",
+  "program_head": "🎁 Bonus program",
+  "signup_head": "📝 How to sign up",
+  "signup_how": "It takes a minute: tap the button, share your Telegram number (one tap), then type your name and email.",
+  "signup_consent": "We store your number, name and email for the bonus program and order notifications. If you delete the account, they and your bonuses are kept so we can restore them when you come back; you can ask us to erase them permanently.",
+  "signup": "Sign up",
+  "not_now": "Later",
+  "cart_title": "Cart",
+  "cart_empty": "Your cart is empty",
+  "cart_empty_text": "Add something tasty from the menu 😋",
+  "to_menu": "To the menu",
+  "each": "{sum} each",
+  "your_cart": "🛒 Your cart",
+  "total": "Total",
+  "delivery_next_step": "Delivery is added at the next step",
+  "closed_can_preorder": "🌙 We are closed now, but you can pre-order for a time that suits you.",
+  "closed_keep_cart": "🌙 We are closed now. We'll keep your cart: you can order daily {from}–{to}.",
+  "checkout": "Place order",
+  "preorder": "Pre-order",
+  "tariff": "{base} + {perKm} per km",
+  "quote_button": "📍 Calculate delivery",
+  "quote_loading": "⏳ Calculating delivery…",
+  "quote_ok": "📍 Delivery: <b>{fee}</b> · {km} km from the cafe<br>The map found: <b>{found}</b>. Please check that it is your street.",
+  "quote_approx": "<br><i>The map has no house number: measured to the street.</i>",
+  "decimal": ".",
+  "quote_outside": "🚫 <b>We don't deliver to this address.</b> Check the area and address, or choose pickup.",
+  "quote_no_house": "📍 There's no house number: type the street and number. You can still order: the operator will confirm the delivery fee.",
+  "quote_unknown": "📍 We couldn't find this exact address on the map. You can still order: the operator will confirm the delivery fee.",
+  "quote_error": "📍 The map isn't responding right now. The bot will calculate delivery after you send the order and show the amount in the chat.",
+  "pay_on_receipt": "{method} to the courier or on pickup",
+  "form_title": "Checkout",
+  "seg_delivery": "🚚 Delivery",
+  "seg_pickup": "🛍 Pickup",
+  "area": "Area",
+  "address": "Address",
+  "address_ph": "Street, building, entrance, floor, flat",
+  "address_hint": "Start with the street and building number: we calculate the delivery fee right here ({tariff} by road from the cafe). Only the street, building and area are sent to the © OpenStreetMap and OSRM map services.",
+  "pickup_note": "📍 Pickup: <b>{address}</b>",
+  "when_label": "When?",
+  "asap": "⚡ As soon as possible",
+  "at_time": "📅 For a set time",
+  "your_time": "Your time",
+  "phone": "Phone",
+  "comment": "Comment",
+  "optional": "(optional)",
+  "comment_ph": "No onion, door code…",
+  "payment": "Payment",
+  "change_question": "Which amount should we prepare change for?",
+  "other_sum": "Other amount, ₴",
+  "bonus_label": "🎁 Bonuses",
+  "online_note": "💳 After you order, the bot will send an invoice: pay with Apple Pay / Google Pay.",
+  "card_note": "💳 You will see the card number and the amount to pay in the chat right after ordering.",
+  "no_change": "No change needed",
+  "change_ready": "We will prepare change: <b>{sum}</b>",
+  "change_later": "Change will be calculated including delivery",
+  "keep_bonus": "Don't use",
+  "use_bonus": "Use {sum}",
+  "bonus_can_use": "Your balance is <b>{bal} ₴</b>; bonuses can cover up to {max}% of the food price. After this order is completed you will get ≈ <b>{earn} ₴</b>.",
+  "bonus_none_yet": "You have no bonuses yet. After this order is completed you will get ≈ <b>{earn} ₴</b>.",
+  "bonus_invite": "Sign up and get {percent}% back as bonuses: this order would give ≈ <b>{earn} ₴</b>. <a href=\"#\" data-acct>Sign up</a>",
+  "fee_pickup": "no delivery",
+  "fee_outside": "we don't deliver",
+  "fee_loading": "calculating…",
+  "fee_by_address": "by address",
+  "fee_operator": "operator will confirm",
+  "fee_no_area": "— choose an area",
+  "food": "Food",
+  "bonus_sum": "🎁 Bonuses",
+  "to_pay": "To pay",
+  "plus_delivery": " + delivery",
+  "calculating": "Calculating delivery…",
+  "next_delivery_price": "Next: delivery fee",
+  "closed_now": "Closed now",
+  "when_chosen": "Order for <b>{day} at {time}</b> (Kyiv time).",
+  "when_wrong": "⚠️ We can't make it by then, or we are closed. You can choose <b>{range}</b>.",
+  "when_pick": "Set any time that suits you <b>{range}</b>.",
+  "err_zone": "Choose a delivery area",
+  "err_address": "Enter the street and building number",
+  "err_phone": "Enter a number, for example 098 123 45 67",
+  "err_outside": "We don't deliver to this address",
+  "err_cash_only": "Only cash is available for this area",
+  "err_zone_first": "Choose a delivery area first",
+  "err_cash_big": "The amount is too large",
+  "err_cash_small": "The amount is less than the order ({sum})",
+  "err_when_range": "Choose a time {range}",
+  "err_when": "Enter a time",
+  "err_closed": "We take orders daily {from}–{to}",
+  "check_again": "Calculating delivery: check the total and tap again",
+  "too_big": "The order is too large: remove a few items or shorten the comment",
+  "confirm_in_chat": "Confirm your order in the chat with the bot",
+  "order_stuck": "Couldn't send the order. Close the app and open it again with the “Menu” button at the bottom of the chat.",
+  "preview_order": "Browser preview: in Telegram the order would go to the bot ✅",
+  "load_failed": "Couldn't load the menu",
+  "check_net": "Check your connection and try again.",
+  "reload": "Reload",
+  "order_sent": "✅ Order #{n} sent. Follow its status in the chat"
+ }
+}/*I18N-END*/;
+
+const LANGS = ['uk', 'en'];
+// Мова з бота (lg і lv у посиланні кнопки; немає — українська) діє, доки людина не обрала іншу тут.
+// Свій вибір живе, поки мову не змінять у боті: тоді lg чи lv у посиланні інші.
+const BOT_LANG = LANGS.includes(Q.get('lg')) ? Q.get('lg') : 'uk';
+const BOT_SIDE = `${BOT_LANG}:${Math.max(0, parseInt(Q.get('lv') || '0', 10) || 0)}`;
+function startLanguage() {
+  const own = store.get('lang', null);
+  if (own && own.at === BOT_SIDE && LANGS.includes(own.lang)) return own.lang;
+  if (own) store.set('lang', null);
+  return BOT_LANG;
+}
+let LANG = startLanguage();
+const L = (key, vars) => {
+  const text = I18N[LANG][key];
+  return vars ? text.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole)) : text;
+};
+// рядок меню мовою клієнта; немає перекладу (чи страву змінили, а переклад ще ні) — показуємо український
+const mt = text => (LANG !== 'uk' && Object.prototype.hasOwnProperty.call(S.words, text) ? S.words[text] : text);
+const dishWord = n => { const f = L('dish_forms').split(','); return f.length === 2 ? f[n === 1 ? 0 : 1] : plural(n, f); };
+
 /* ───────── параметры запуска (их задаёт бот в ссылке кнопки) ───────── */
 const PAY = (Q.get('pm') || 'cash').split(',').filter(x => ['cash', 'card', 'online'].includes(x));
 if (!PAY.length) PAY.push('cash');
-const PAY_LABEL = { cash: '💵 Готівка', card: '💳 Переказ на картку', online: '💳 Онлайн' };
+const payLabel = p => L(`pay_${p}`);
 
 // Бонуси і акаунт. Параметри кладе бот у ссылку кнопки: це лише підказка для показу, а списання завжди перевіряє бот.
 const BP = Math.max(0, parseInt(Q.get('bp') || '0', 10) || 0);   // % суми страв, який повертаємо бонусами (0 — програми немає)
@@ -52,6 +430,7 @@ const BONUS_ON = BP > 0;
 /* ───────── состояние ───────── */
 const S = {
   menu: null,
+  words: {},   // переклади меню з menu_en.json
   cart: store.get('cart', {}),
   form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false, later: false, day: '', time: '' }, store.get('form', {})),
   sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
@@ -92,13 +471,20 @@ async function loadMenu() {
   if (!r.ok) throw new Error('menu.json: ' + r.status);
   return r.json();
 }
+// переклади назв меню; файла немає — меню буде українською, а решта написів обраною мовою
+async function loadWords() {
+  try {
+    const r = await fetch('menu_en.json', { cache: 'no-cache' });
+    return r.ok ? (await r.json()).texts || {} : {};
+  } catch (e) { return {}; }
+}
 function splitTitle(t) {
   const m = String(t).match(/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*(.*)$/u);
   return m ? { emoji: m[1], name: m[2] } : { emoji: '🍽', name: String(t) };
 }
 /* ───────── позиції кошика: ключ = страва + зміни складу. Ціни тут лише для показу: бот рахує їх сам ───────── */
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const ingName = x => (S.menu.ingredients && S.menu.ingredients[x]) || x;
+const ingName = x => mt((S.menu.ingredients && S.menu.ingredients[x]) || x);
 const extraPrice = x => { const p = S.menu.extra_prices || {}; return p[x] !== undefined ? p[x] : (p.default || 0); };
 const extraIds = it => (it && it.extras && S.menu.extra_sets && S.menu.extra_sets[it.extras]) || [];
 function makeKey(id, r = [], a = []) {
@@ -118,8 +504,8 @@ function unitPrice(key) {
 }
 function modsText(key) {
   const p = parseKey(key), out = [];
-  if (p.r.length) out.push('без: ' + p.r.map(ingName).join(', '));
-  if (p.a.length) out.push('додати: ' + p.a.map(ingName).join(', '));
+  if (p.r.length) out.push(L('mods_without', { list: p.r.map(ingName).join(', ') }));
+  if (p.a.length) out.push(L('mods_add', { list: p.a.map(ingName).join(', ') }));
   return out.join(' · ');
 }
 const qtyOfItem = id => Object.entries(S.cart).reduce((s, [k, q]) => s + (parseKey(k).id === id ? q : 0), 0);
@@ -152,7 +538,6 @@ function isOpen() {
 const hh = n => String(n).padStart(2, '0') + ':00';
 
 /* ── передзамовлення: доступні дні й час. Той самий розрахунок, що в bot/preorders.py (остаточно перевіряє бот) ── */
-const WEEKDAYS = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const pad = n => String(n).padStart(2, '0');
 function kyivNow() {
   try {
@@ -167,11 +552,13 @@ function kyivNow() {
 }
 const dayAt = (date, plus) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + plus); return d; };
 function dayLabel(date, plus) {
-  if (plus === 0) return 'Сьогодні';
-  if (plus === 1) return 'Завтра';
+  if (plus === 0) return L('today');
+  if (plus === 1) return L('tomorrow');
   const d = new Date(date + 'T12:00:00Z');
-  return `${WEEKDAYS[d.getUTCDay()]} ${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
+  return `${L('weekdays').split(',')[d.getUTCDay()]} ${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
 }
+// та сама назва дня посеред речення: «сьогодні», «завтра», «сб 28.11»
+const dayInline = (label, plus) => (plus === 0 ? L('today_in') : plus === 1 ? L('tomorrow_in') : label);
 const clock = min => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
 function preSlots() {
@@ -182,7 +569,8 @@ function preSlots() {
   for (let plus = 0; plus <= r.days_ahead; plus++) {
     const from = Math.max(first, now.min + r.lead_min - plus * 1440);   // найраніший час цього дня
     const date = dayAt(now.date, plus).toISOString().slice(0, 10);
-    if (from <= last) days.push({ date, label: dayLabel(date, plus), from, to: last });
+    const label = dayLabel(date, plus);
+    if (from <= last) days.push({ date, label, inline: dayInline(label, plus), from, to: last });
   }
   return days;
 }
@@ -195,7 +583,7 @@ function whenState() {
   const min = day ? toMin(S.form.time) : -1;   // клієнт вводить час сам: перевіряємо, чи він у межах
   const time = day && min >= day.from && min <= day.to ? clock(min) : '';
   const wrong = !!day && min >= 0 && !time;
-  const range = day ? `з ${clock(day.from)} до ${clock(day.to)}` : '';
+  const range = day ? L('from_to', { from: clock(day.from), to: clock(day.to) }) : '';
   return { days, open, later, day, time, wrong, range, can: open || days.length > 0 };
 }
 
@@ -203,70 +591,74 @@ function whenState() {
 function qtyHTML(id, size = '') {
   const n = S.cart[id] || 0;
   return `<div class="qty${n ? ' has' : ''}${size ? ' ' + size : ''}" data-id="${id}">
-    <button class="qb minus" data-d="-1" aria-label="Менше" tabindex="${n ? 0 : -1}">${I.minus}</button>
+    <button class="qb minus" data-d="-1" aria-label="${L('less')}" tabindex="${n ? 0 : -1}">${I.minus}</button>
     <span class="qn" aria-live="polite">${n || ''}</span>
-    <button class="qb plus" data-d="1" aria-label="Додати">${I.plus}</button>
+    <button class="qb plus" data-d="1" aria-label="${L('more')}">${I.plus}</button>
   </div>`;
 }
 const modsCount = id => { const n = qtyOfItem(id) - (S.cart[id] || 0); return n > 0 ? ` · ${n}` : ''; };
 function cardHTML(it, emoji) {
   const photo = it.photo ? `<img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async">` : '';
   const tune = (it.parts || []).length || extraIds(it).length
-    ? `<button type="button" class="tune" data-open="${it.id}">✎ Склад<i data-mb="${it.id}">${modsCount(it.id)}</i></button>` : '';
+    ? `<button type="button" class="tune" data-open="${it.id}">${L('tune')}<i data-mb="${it.id}">${modsCount(it.id)}</i></button>` : '';
+  const name = mt(it.name);
   return `<article class="card${qtyOfItem(it.id) ? ' picked' : ''}" data-id="${it.id}">
     <div class="pw">
-      <button class="ph${it.photo ? '' : ' ld'}${packCls(it.photo)}" data-open="${it.id}" aria-label="${esc(it.name)} — докладніше"><span class="ph-fb">${emoji}</span>${photo}</button>
+      <button class="ph${it.photo ? '' : ' ld'}${packCls(it.photo)}" data-open="${it.id}" aria-label="${esc(L('details_aria', { name }))}"><span class="ph-fb">${emoji}</span>${photo}</button>
       ${qtyHTML(it.id)}
     </div>
     <div class="cb">
-      <h3 data-open="${it.id}">${esc(it.name)}</h3>
-      <p class="desc">${esc(it.description)}</p>
+      <h3 data-open="${it.id}">${esc(name)}</h3>
+      <p class="desc">${esc(mt(it.description))}</p>
       <div class="row"><span class="price">${money(it.price)}</span>${tune}</div>
     </div>
   </article>`;
 }
 function renderChips() {
   const d = S.menu.delivery, open = isOpen(), [a, b] = d.order_hours;
-  const street = String(S.menu.cafe.address).replace(/^Одеса,\s*/, '');
+  const street = String(mt(S.menu.cafe.address)).replace(/^(?:Одеса|Odesa),\s*/, '');
+  const state = open ? L('open_until', { time: hh(b) }) : canPreorder() ? L('closed_preorder') : L('closed_until', { time: hh(a) });
   $('#chips').innerHTML =
-    `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${open ? `Приймаємо до ${hh(b)}` : canPreorder() ? 'Зачинено · можна передзамовити' : `Зачинено · відкриємося о ${hh(a)}`}</span>` +
-    (BONUS_ON ? `<button class="chip bonus" data-acct>${ACC.reg ? `🎁 ${ACC.bal} ₴ бонусів` : `🎁 ${BP}% бонусами`}</button>` : '') +
-    `<span class="chip">🛵 <b>${esc(d.delivery_time)}</b></span>` +
+    `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${state}</span>` +
+    (BONUS_ON ? `<button class="chip bonus" data-acct>${ACC.reg ? L('chip_balance', { bal: ACC.bal }) : L('chip_percent', { percent: BP })}</button>` : '') +
+    `<span class="chip">🛵 <b>${esc(mt(d.delivery_time))}</b></span>` +
     `<span class="chip">📍 ${esc(street)}</span>`;
 }
 // фото пляшок на білому тлі з магазинів показуємо цілими, без обрізання
 const packCls = url => (/\.zakaz\.ua\/|\.vtexassets\.com\//.test(url || '') ? ' pack' : '');
-const TAB_NAMES = { burgers: 'Бургери', salads: 'Салати й соуси' };   // короткі підписи кнопок; на сторінці розділу назва повна
-function renderMenu() {
+const SHORT_TABS = { burgers: 'tab_burgers', salads: 'tab_salads' };   // короткі підписи кнопок; на сторінці розділу назва повна
+function renderMenu(instant) {
   const m = S.menu;
   $('#cats').innerHTML = m.categories.map(c => {
-    const t = splitTitle(c.title);
-    return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span><span class="pt">${esc(TAB_NAMES[c.id] || t.name)}</span></button>`;
+    const t = splitTitle(mt(c.title));
+    return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span><span class="pt">${esc(SHORT_TABS[c.id] ? L(SHORT_TABS[c.id]) : t.name)}</span></button>`;
   }).join('');
   $('#menu').innerHTML = m.categories.map(c => {
-    const t = splitTitle(c.title);
+    const t = splitTitle(mt(c.title));
     const ids = c.items.filter(id => m.items[id]);
     return `<section class="sec" id="sec-${c.id}" data-cat="${c.id}">
-      <h2><span class="se">${t.emoji}</span>${esc(t.name)}<small>${ids.length} ${plural(ids.length, ['страва', 'страви', 'страв'])}</small></h2>
+      <h2><span class="se">${t.emoji}</span>${esc(t.name)}<small>${ids.length} ${dishWord(ids.length)}</small></h2>
       <div class="grid">${ids.map(id => cardHTML(m.items[id], t.emoji)).join('')}</div>
     </section>`;
   }).join('');
-  observeCards();
+  observeCards(instant);
 }
 function renderFoot() {
   const c = S.menu.cafe;
   $('#foot').innerHTML = `<div class="foot-card"><b>${esc(c.name)}</b>
-    <p>📍 ${esc(c.address)}</p>
+    <p>📍 ${esc(mt(c.address))}</p>
     <p>${c.phones.map(p => `<a href="tel:${esc(p.replace(/\s/g, ''))}">📞 ${esc(p)}</a>`).join('<br>')}</p>
-    <p>🛵 Доставка: ${esc(S.menu.delivery.delivery_hours)}</p></div>
-    <button class="cta ghost" data-info>ℹ️ Доставка й оплата</button>`;
+    <p>${L('foot_delivery', { hours: esc(mt(S.menu.delivery.delivery_hours)) })}</p></div>
+    <button class="cta ghost" data-info>${L('info_button')}</button>`;
 }
 
-/* появление карточек и переключение страниц-разделов */
+/* появление карточек и переключение страниц-разделов; instant — після зміни мови, без анімації появи */
 let cardIO = null;
-function observeCards() {
+function observeCards(instant) {
   const cards = $$('.card');
-  if (reduce || !('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('in')); return; }
+  if (cardIO) { cardIO.disconnect(); cardIO = null; }
+  if (instant) $$('.card img').forEach(i => { if (i.complete && i.naturalWidth) i.classList.add('ok'); });
+  if (instant || reduce || !('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('in')); return; }
   cardIO = new IntersectionObserver(entries => {
     let k = 0;
     entries.forEach(e => {
@@ -300,7 +692,7 @@ function toPageStart() {
 /* ───────── корзина: изменения и анимации ───────── */
 function change(key, d, src) {
   const cur = S.cart[key] || 0, next = clamp(cur + d, 0, MAX_QTY);
-  if (next === cur) { if (d > 0) toast(`Максимум ${MAX_QTY} шт.`); return; }
+  if (next === cur) { if (d > 0) toast(L('max_qty', { n: MAX_QTY })); return; }
   if (next) S.cart[key] = next; else delete S.cart[key];
   store.set('cart', S.cart);
   haptic('light');
@@ -396,7 +788,7 @@ function renderSheet(dir) {
   if (S.sheet === 'cart' && S.step === 'form') syncForm();
 }
 const head = (title, back) =>
-  `<div class="sh-head">${back ? `<button class="back" data-back aria-label="Назад">${I.back}</button>` : ''}<h2>${title}</h2><button class="x" data-close aria-label="Закрити">${I.x}</button></div>`;
+  `<div class="sh-head">${back ? `<button class="back" data-back aria-label="${L('back')}">${I.back}</button>` : ''}<h2>${title}</h2><button class="x" data-close aria-label="${L('close')}">${I.x}</button></div>`;
 
 /* карточка блюда */
 const emojiOf = id => { const c = S.menu.categories.find(x => x.items.includes(id)); return c ? splitTitle(c.title).emoji : '🍽'; };
@@ -407,11 +799,12 @@ function dishHTML() {
   // опис, який просто повторює склад, не дублюємо: лишаємо тільки примітку після нього (якщо є)
   const comp = [...(it.base || []), ...(it.parts || [])];
   const compText = comp.length ? cap(comp.map(ingName).join(', ')) : '';
-  const note = compText && it.description.startsWith(compText) ? it.description.slice(compText.length).replace(/^[.\s]+/, '') : it.description;
+  const about = mt(it.description);
+  const note = compText && about.startsWith(compText) ? about.slice(compText.length).replace(/^[.\s]+/, '') : about;
   return `<div class="sh-body dish">
-    <div class="dh${packCls(it.photo)}"><span class="ph-fb">${emojiOf(it.id)}</span>${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}">` : ''}
-      <button class="x" data-close aria-label="Закрити">${I.x}</button></div>
-    <h2>${esc(it.name)}</h2>
+    <div class="dh${packCls(it.photo)}"><span class="ph-fb">${emojiOf(it.id)}</span>${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(mt(it.name))}">` : ''}
+      <button class="x" data-close aria-label="${L('close')}">${I.x}</button></div>
+    <h2>${esc(mt(it.name))}</h2>
     ${note ? `<p>${esc(note)}</p>` : ''}
     <div id="dishMods">${modsHTML(it)}</div>
     <div id="dishBottom">${dishBottomHTML(it)}</div>
@@ -422,13 +815,13 @@ function modsHTML(it) {
   const base = it.base || [], parts = it.parts || [], extras = extraIds(it);
   let html = '';
   if (base.length || parts.length) {
-    html += `<div class="lbl">Склад${parts.length ? ' <small>натисніть, щоб прибрати</small>' : ''}</div><div class="chips2 comp">` +
+    html += `<div class="lbl">${L('composition')}${parts.length ? ` <small>${L('tap_to_remove')}</small>` : ''}</div><div class="chips2 comp">` +
       base.map(x => `<span class="chip2 base">${esc(cap(ingName(x)))}</span>`).join('') +
       parts.map(x => `<button type="button" class="chip2 part${S.opts.r.includes(x) ? ' off' : ''}" data-part="${x}" aria-pressed="${!S.opts.r.includes(x)}">${esc(cap(ingName(x)))}</button>`).join('') +
       '</div>';
   }
   if (extras.length) {
-    html += `<div class="lbl">Додати</div><div class="chips2">` +
+    html += `<div class="lbl">${L('extras')}</div><div class="chips2">` +
       extras.map(x => `<button type="button" class="chip2 extra${S.opts.a.includes(x) ? ' on' : ''}" data-extra="${x}" aria-pressed="${S.opts.a.includes(x)}">${esc(cap(ingName(x)))} <small>+${money(extraPrice(x))}</small></button>`).join('') +
       '</div>';
   }
@@ -449,8 +842,8 @@ function refreshDish() {
 function dishBottomHTML() {
   const key = dishKey(), n = S.cart[key] || 0, unit = unitPrice(key), changed = modsText(key);
   return `${changed ? `<div class="hint mods">${esc(cap(changed))}</div>` : ''}<div class="drow"><span class="price">${money(unit)}</span>${n ? qtyHTML(key) : ''}</div>` +
-    (n ? `<button class="cta" data-close>Готово · у кошику ${n} шт. = ${money(unit * n)}</button>`
-       : `<button class="cta" data-addone="${key}">Додати до кошика · ${money(unit)}</button>`);
+    (n ? `<button class="cta" data-close>${L('done_in_cart', { n, sum: money(unit * n) })}</button>`
+       : `<button class="cta" data-addone="${key}">${L('add_to_cart', { sum: money(unit) })}</button>`);
 }
 
 /* «Доставка й оплата»: условия и контакты кафе (раньше это были отдельные кнопки в чате) */
@@ -460,67 +853,68 @@ function openLink(url) {
 }
 function infoHTML() {
   const m = S.menu, d = m.delivery, c = m.cafe, [a, b] = d.order_hours;
+  const zoneName = z => esc(mt(z.title));
   const zones = d.distance
-    ? `<div class="irow"><span>Вартість</span><b>${tariffText()}</b></div>
-      <p class="ip">Відстань рахуємо дорогою від кафе, кожен розпочатий кілометр.</p>
-      <p class="ip">🗺 Доставляємо лише: ${d.zones.map(z => esc(z.title)).join(', ')}.</p>
-      <p class="ip">Карти © OpenStreetMap, маршрут OSRM.</p>`
-    : d.zones.map(z => `<div class="irow"><span>${esc(z.title)}</span><b>${z.fee === null ? 'ціну уточнить оператор' : '+' + money(z.fee)}</b></div>`).join('');
-  const pays = ['💵 Готівка — кур\'єру або при самовивозі (вкажіть, з якої суми підготувати здачу)'];
-  if (PAY.includes('card')) pays.push('💳 Переказ на картку — номер картки й суму побачите в чаті одразу після замовлення');
-  if (PAY.includes('online')) pays.push('💳 Онлайн (Apple Pay / Google Pay) — бот надішле рахунок');
+    ? `<div class="irow"><span>${L('fee')}</span><b>${tariffText()}</b></div>
+      <p class="ip">${L('distance_rule')}</p>
+      <p class="ip">${L('only_areas', { areas: d.zones.map(zoneName).join(', ') })}</p>
+      <p class="ip">${L('maps_credit')}</p>`
+    : d.zones.map(z => `<div class="irow"><span>${zoneName(z)}</span><b>${z.fee === null ? L('zone_operator') : '+' + money(z.fee)}</b></div>`).join('');
+  const pays = [L('info_cash')];
+  if (PAY.includes('card')) pays.push(L('info_card'));
+  if (PAY.includes('online')) pays.push(L('info_online'));
   const phones = c.phones.map(p => `<p class="ip"><a href="tel:${esc(p.replace(/\s/g, ''))}">📞 ${esc(p)}</a></p>`).join('');
   const site = /^https?:\/\//.test(c.site || '') ? `<p class="ip"><a href="${esc(c.site)}" data-ext>🌐 ${esc(String(c.site).replace(/^https?:\/\//, ''))}</a></p>` : '';
-  return head('Доставка й оплата') + `<div class="sh-body info">
-    <div class="icard"><div class="ih">⏰ Години</div>
-      <div class="irow"><span>Приймаємо замовлення</span><b>щодня ${hh(a)}–${hh(b)}</b></div>
-      <div class="irow"><span>Доставка</span><b>${esc(d.delivery_hours)}</b></div>
-      ${d.preorder ? `<p class="ip">📅 Можна замовити на певний день і час, до ${d.preorder.days_ahead} днів наперед.</p>` : ''}</div>
-    <div class="icard"><div class="ih">🛵 Доставка</div>
-      <div class="irow"><span>Час</span><b>${esc(d.delivery_time)}</b></div>${zones}
-      <p class="ip">🧳 Привозимо в термосумках</p></div>
-    <div class="icard"><div class="ih">🛍 Самовивіз</div><p class="ip">${esc(c.address)}</p></div>
-    <div class="icard"><div class="ih">💳 Оплата</div>${pays.map(p => `<p class="ip">${esc(p)}</p>`).join('')}</div>
-    <div class="icard"><div class="ih">📞 Контакти</div>${phones}${site}</div>
-    <button class="cta" data-close>Зрозуміло</button>
+  return head(L('info_title')) + `<div class="sh-body info">
+    <div class="icard"><div class="ih">${L('hours_head')}</div>
+      <div class="irow"><span>${L('we_take_orders')}</span><b>${L('daily', { from: hh(a), to: hh(b) })}</b></div>
+      <div class="irow"><span>${L('delivery')}</span><b>${esc(mt(d.delivery_hours))}</b></div>
+      ${d.preorder ? `<p class="ip">${L('preorder_info', { n: d.preorder.days_ahead })}</p>` : ''}</div>
+    <div class="icard"><div class="ih">${L('delivery_head')}</div>
+      <div class="irow"><span>${L('time')}</span><b>${esc(mt(d.delivery_time))}</b></div>${zones}
+      <p class="ip">${L('thermal')}</p></div>
+    <div class="icard"><div class="ih">${L('pickup_head')}</div><p class="ip">${esc(mt(c.address))}</p></div>
+    <div class="icard"><div class="ih">${L('payment_head')}</div>${pays.map(p => `<p class="ip">${esc(p)}</p>`).join('')}</div>
+    <div class="icard"><div class="ih">${L('contacts_head')}</div>${phones}${site}</div>
+    <button class="cta" data-close>${L('got_it')}</button>
   </div>`;
 }
 
 /* кабінет: бонуси і акаунт (реєстрація відбувається в чаті з ботом: лише там Telegram дає номер телефону) */
 function sendAction(action) {
-  const json = JSON.stringify({ v: 1, action });
+  const json = JSON.stringify({ v: 1, action, lang: LANG });   // lang — щоб бот відповів тією ж мовою
   haptic('light');
   if (inTG) {
     try {
       tg.sendData(json);
       // Telegram закриває застосунок одразу після sendData; якщо вікно живе — відправка не пройшла
-      setTimeout(() => toast('Не вдалося. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.'), 6000);
-    } catch (e) { toast('Не вдалося відправити. Спробуйте ще раз'); }
+      setTimeout(() => toast(L('action_stuck')), 6000);
+    } catch (e) { toast(L('send_error')); }
   } else {
-    console.info('[перегляд у браузері] дія:', JSON.parse(json));
-    toast('Перегляд у браузері: у Telegram бот продовжить у чаті ✅' + (tg ? ` [${tg.platform}]` : ''));
+    console.info('[browser preview] action:', JSON.parse(json));
+    toast(L('preview_action') + (tg ? ` [${tg.platform}]` : ''));
   }
 }
 function acctHTML() {
-  const rules = `<p class="ip">🎁 Повертаємо <b>${BP}%</b> суми страв бонусами, коли замовлення виконано.</p>
-    <p class="ip">💸 Бонусами можна оплатити до <b>${BM}%</b> вартості страв (1 бонус = 1 ₴).</p>`;
+  const rules = `<p class="ip">${L('rule_earn', { percent: BP })}</p>
+    <p class="ip">${L('rule_spend', { max: BM })}</p>`;
   if (ACC.reg) {
-    return head('Мій кабінет') + `<div class="sh-body info">
-      <div class="icard"><div class="ih">🎁 Бонусний рахунок</div><b class="bignum">${ACC.bal} ₴</b>
-        <p class="ip">${ACC.name ? `Привіт, ${esc(ACC.name)}!` : 'Ви зареєстровані.'}</p></div>
-      <div class="icard"><div class="ih">Як це працює</div>${rules}
-        <p class="ip">Бонуси нараховуються самі, а баланс тут оновлюється, коли бот пише вам у чаті.</p></div>
-      <button class="cta" data-close>Зрозуміло</button>
-      <button class="cta ghost" data-acct-delete>Видалити акаунт</button>
+    return head(L('my_account')) + `<div class="sh-body info">
+      <div class="icard"><div class="ih">${L('balance_head')}</div><b class="bignum">${ACC.bal} ₴</b>
+        <p class="ip">${ACC.name ? L('hello_name', { name: esc(ACC.name) }) : L('registered')}</p></div>
+      <div class="icard"><div class="ih">${L('how_head')}</div>${rules}
+        <p class="ip">${L('how_text')}</p></div>
+      <button class="cta" data-close>${L('got_it')}</button>
+      <button class="cta ghost" data-acct-delete>${L('delete_account')}</button>
     </div>`;
   }
-  return head('Бонуси') + `<div class="sh-body info">
-    <div class="icard"><div class="ih">🎁 Бонусна програма</div>${rules}</div>
-    <div class="icard"><div class="ih">📝 Як зареєструватися</div>
-      <p class="ip">Це займе хвилину: натисніть кнопку, поділіться номером Telegram (одним дотиком), напишіть ім'я та пошту.</p>
-      <p class="ip"><small>Номер, ім'я та пошту ми зберігаємо для бонусної програми й сповіщень про замовлення. Після видалення акаунта вони й бонуси зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.</small></p></div>
-    <button class="cta" data-acct-register>Зареєструватися</button>
-    <button class="cta ghost" data-close>Пізніше</button>
+  return head(L('bonuses')) + `<div class="sh-body info">
+    <div class="icard"><div class="ih">${L('program_head')}</div>${rules}</div>
+    <div class="icard"><div class="ih">${L('signup_head')}</div>
+      <p class="ip">${L('signup_how')}</p>
+      <p class="ip"><small>${L('signup_consent')}</small></p></div>
+    <button class="cta" data-acct-register>${L('signup')}</button>
+    <button class="cta ghost" data-close>${L('not_now')}</button>
   </div>`;
 }
 
@@ -528,23 +922,24 @@ function acctHTML() {
 function cartHTML() {
   const keys = Object.keys(S.cart).filter(itemOf);
   if (!keys.length) {
-    return head('Кошик') + `<div class="sh-body"><div class="empty-cart"><div class="big">🛒</div><b>Кошик порожній</b>
-      <p>Додайте щось смачненьке з меню 😋</p><button class="cta" data-close>До меню</button></div></div>`;
+    return head(L('cart_title')) + `<div class="sh-body"><div class="empty-cart"><div class="big">🛒</div><b>${L('cart_empty')}</b>
+      <p>${L('cart_empty_text')}</p><button class="cta" data-close>${L('to_menu')}</button></div></div>`;
   }
   const rows = keys.map(key => {
     const it = itemOf(key), n = S.cart[key], unit = unitPrice(key), changed = modsText(key);
     const photo = it.photo ? `<img src="${esc(it.photo)}" alt="" loading="lazy">` : `<span class="ph-fb">${emojiOf(it.id)}</span>`;
     return `<div class="line" data-id="${key}"><div class="lt${it.photo ? '' : ' ld'}${packCls(it.photo)}">${photo}</div>
-      <div class="li"><b>${esc(it.name)}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${money(unit)} / шт.</span></div>${qtyHTML(key, 'sm')}</div>`;
+      <div class="li"><b>${esc(mt(it.name))}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${L('each', { sum: money(unit) })}</span></div>${qtyHTML(key, 'sm')}</div>`;
   }).join('');
   const { sum } = totals();
   const open = isOpen(), can = open || canPreorder();
-  return head('🛒 Ваш кошик') + `<div class="sh-body">
+  const [from, to] = S.menu.delivery.order_hours;
+  return head(L('your_cart')) + `<div class="sh-body">
     <div class="lines">${rows}</div>
-    <div class="sumbox"><div class="sr t"><span>Разом</span><span data-sum>${money(sum)}</span></div>
-      <div class="sr"><span>Доставку врахуємо на наступному кроці</span></div></div>
-    ${open ? '' : can ? '<div class="note">🌙 Зараз зачинено, але можна оформити передзамовлення на зручний час.</div>' : `<div class="note">🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}.</div>`}
-    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? 'Оформити замовлення' : 'Передзамовити'} · <span data-sum>${money(sum)}</span></button>
+    <div class="sumbox"><div class="sr t"><span>${L('total')}</span><span data-sum>${money(sum)}</span></div>
+      <div class="sr"><span>${L('delivery_next_step')}</span></div></div>
+    ${open ? '' : `<div class="note">${can ? L('closed_can_preorder') : L('closed_keep_cart', { from: hh(from), to: hh(to) })}</div>`}
+    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? L('checkout') : L('preorder')} · <span data-sum>${money(sum)}</span></button>
   </div>`;
 }
 function cartChanged(key, next) {
@@ -573,7 +968,7 @@ function fmtPhone(p) { return /^\+380\d{9}$/.test(p) ? `+38 0${p.slice(4, 6)} ${
 // тариф за відстанню («80 ₴ + 10 ₴/км»): ціну за адресою рахує бот, застосунок її не знає
 function tariffText() {
   const r = S.menu.delivery.distance;
-  return r ? `${money(r.base)} + ${money(r.per_km)} за кожен км` : '';
+  return r ? L('tariff', { base: money(r.base), perKm: money(r.per_km) }) : '';
 }
 /* ── ціна доставки за адресою: рахуємо одразу тут (webapp/delivery.js) ── */
 const quoteKey = () => `${S.form.zone}|${(S.form.address || '').trim()}`;
@@ -596,17 +991,17 @@ async function calcDelivery() {
 const refreshForm = () => { if (S.sheet === 'cart' && S.step === 'form') syncForm(); };
 function quoteBoxHTML(q) {
   if (!needsQuote() || (S.form.address || '').trim().length < 5) return '';
-  if (!q) return '<button type="button" class="chip2" data-quote>📍 Порахувати доставку</button>';
-  if (q.status === 'loading') return '<div class="note">⏳ Рахуємо доставку…</div>';
+  if (!q) return `<button type="button" class="chip2" data-quote>${L('quote_button')}</button>`;
+  const note = html => `<div class="note">${html}</div>`;
+  if (q.status === 'loading') return note(L('quote_loading'));
   if (q.status === 'ok') {
-    return `<div class="note">📍 Доставка: <b>${money(q.fee)}</b> · ${String(q.km.toFixed(1)).replace('.', ',')} км від кафе<br>
-      Карта знайшла: <b>${esc(q.found)}</b>. Перевірте, що це ваша вулиця.${q.approx ? '<br><i>Номера будинку на карті немає: пораховано до вулиці.</i>' : ''}</div>`;
+    // знайдену картою назву не перекладаємо: клієнт звіряє її зі своєю адресою
+    const km = String(q.km.toFixed(1)).replace('.', L('decimal'));
+    return note(L('quote_ok', { fee: money(q.fee), km, found: esc(q.found) }) + (q.approx ? L('quote_approx') : ''));
   }
-  if (q.status === 'outside') return '<div class="note">🚫 <b>За цією адресою ми не доставляємо.</b> Перевірте район і адресу або оберіть самовивіз.</div>';
-  if (q.status === 'unknown') {
-    return `<div class="note">📍 ${q.noHouse ? 'Не бачу номера будинку: напишіть вулицю і номер.' : 'Не вдалося точно знайти цю адресу на карті.'} Можна замовити й так: вартість доставки уточнить оператор.</div>`;
-  }
-  return '<div class="note">📍 Карта зараз не відповідає. Бот порахує доставку після відправки й покаже суму в чаті.</div>';
+  if (q.status === 'outside') return note(L('quote_outside'));
+  if (q.status === 'unknown') return note(L(q.noHouse ? 'quote_no_house' : 'quote_unknown'));
+  return note(L('quote_error'));
 }
 function formTotals() {
   const f = S.form, sub = totals().sum;
@@ -629,53 +1024,53 @@ function seg(id, items, active) {
 }
 function formHTML() {
   const f = S.form, d = S.menu.delivery;
-  const zones = d.zones.map(z => `<button type="button" class="zone" data-zone="${z.id}"><span class="rd"></span><span class="zt">${esc(z.title)}</span>
-      ${d.distance ? '' : `<small>${z.fee === null ? 'ціну уточнить оператор' : '+' + money(z.fee)}</small>`}</button>`).join('');
+  const zones = d.zones.map(z => `<button type="button" class="zone" data-zone="${z.id}"><span class="rd"></span><span class="zt">${esc(mt(z.title))}</span>
+      ${d.distance ? '' : `<small>${z.fee === null ? L('zone_operator') : '+' + money(z.fee)}</small>`}</button>`).join('');
   const payBlock = PAY.length > 1
-    ? seg('segPay', PAY.map(p => [p, PAY_LABEL[p]]), f.pay)
-    : `<div class="note" style="margin-top:0">${PAY_LABEL[PAY[0]]} — кур'єру або при самовивозі</div>`;
-  return head('Оформлення', true) + `<div class="sh-body">
-    ${seg('segType', [['delivery', '🚚 Доставка'], ['pickup', '🛍 Самовивіз']], f.type)}
+    ? seg('segPay', PAY.map(p => [p, payLabel(p)]), f.pay)
+    : `<div class="note" style="margin-top:0">${L('pay_on_receipt', { method: payLabel(PAY[0]) })}</div>`;
+  return head(L('form_title'), true) + `<div class="sh-body">
+    ${seg('segType', [['delivery', L('seg_delivery')], ['pickup', L('seg_pickup')]], f.type)}
 
     <div class="fold" id="foldDelivery"><div>
-      <label class="lbl">Район</label><div class="zones" id="zones">${zones}</div><div class="ferr" data-err="zone"></div>
-      <label class="lbl" for="fAddr">Адреса</label>
-      <textarea id="fAddr" rows="2" maxlength="200" placeholder="Вулиця, будинок, під'їзд, поверх, квартира" autocomplete="street-address">${esc(f.address)}</textarea>
+      <label class="lbl">${L('area')}</label><div class="zones" id="zones">${zones}</div><div class="ferr" data-err="zone"></div>
+      <label class="lbl" for="fAddr">${L('address')}</label>
+      <textarea id="fAddr" rows="2" maxlength="200" placeholder="${L('address_ph')}" autocomplete="street-address">${esc(f.address)}</textarea>
       <div class="ferr" data-err="address"></div>
       ${d.distance ? `<div id="dqBox"></div>
-      <div class="hint">Спочатку вулиця й номер будинку: суму доставки порахуємо тут одразу (${tariffText()} дорогою від кафе). Лише вулиця, будинок і район передаються в карти © OpenStreetMap та OSRM.</div>` : ''}
+      <div class="hint">${L('address_hint', { tariff: tariffText() })}</div>` : ''}
     </div></div>
-    <div class="fold" id="foldPickup"><div><div class="note">📍 Самовивіз: <b>${esc(S.menu.cafe.address)}</b></div></div></div>
+    <div class="fold" id="foldPickup"><div><div class="note">${L('pickup_note', { address: esc(mt(S.menu.cafe.address)) })}</div></div></div>
 
-    ${d.preorder ? `<label class="lbl">Коли?</label>
-    ${seg('segWhen', [['now', '⚡ Якнайшвидше'], ['later', '📅 На певний час']], 'now')}
+    ${d.preorder ? `<label class="lbl">${L('when_label')}</label>
+    ${seg('segWhen', [['now', L('asap')], ['later', L('at_time')]], 'now')}
     <div class="fold closed" id="foldWhen"><div>
       <div class="chips2 days" id="dayChips"></div>
-      <label class="lbl" for="fTime">Ваш час</label>
+      <label class="lbl" for="fTime">${L('your_time')}</label>
       <input id="fTime" type="time">
       <div class="hint" id="whenHint"></div>
     </div></div>
     <div class="ferr" data-err="when"></div>` : ''}
 
-    <label class="lbl" for="fPhone">Телефон</label>
+    <label class="lbl" for="fPhone">${L('phone')}</label>
     <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="098 123 45 67" value="${esc(f.phone)}">
     <div class="ferr" data-err="phone"></div>
 
-    <label class="lbl" for="fComment">Коментар <small>(необов'язково)</small></label>
-    <input id="fComment" type="text" maxlength="300" placeholder="Без цибулі, код домофону…" value="${esc(f.comment)}">
+    <label class="lbl" for="fComment">${L('comment')} <small>${L('optional')}</small></label>
+    <input id="fComment" type="text" maxlength="300" placeholder="${L('comment_ph')}" value="${esc(f.comment)}">
 
-    <label class="lbl">Оплата</label>
+    <label class="lbl">${L('payment')}</label>
     ${payBlock}
     <div class="ferr" data-err="pay"></div>
     <div class="fold" id="foldCash"><div>
-      <label class="lbl">З якої суми підготувати здачу?</label>
+      <label class="lbl">${L('change_question')}</label>
       <div class="chips2" id="cashChips"></div>
-      <input id="fCash" type="text" inputmode="numeric" placeholder="Інша сума, ₴" autocomplete="off">
+      <input id="fCash" type="text" inputmode="numeric" placeholder="${L('other_sum')}" autocomplete="off">
       <div class="hint" id="cashHint"></div><div class="ferr" data-err="cash"></div>
     </div></div>
     <div class="fold" id="foldCard"><div><div class="note" id="cardNote"></div></div></div>
     <div class="fold" id="foldBonus"><div>
-      <label class="lbl">🎁 Бонуси</label>
+      <label class="lbl">${L('bonus_label')}</label>
       <div class="chips2" id="bonusChips"></div>
       <div class="hint" id="bonusHint"></div>
     </div></div>
@@ -704,46 +1099,45 @@ function syncForm() {
   if (f.pay !== 'cash' && !cardOk) { f.pay = 'cash'; setSeg('segPay', 'cash', PAY); }
   $('#foldCash').classList.toggle('closed', f.pay !== 'cash');
   $('#foldCard').classList.toggle('closed', f.pay === 'cash');
-  $('#cardNote').innerHTML = f.pay === 'online'
-    ? '💳 Після замовлення бот надішле рахунок: оплата через Apple Pay / Google Pay.'
-    : '💳 Номер картки й суму до оплати побачите в чаті одразу після замовлення.';
+  $('#cardNote').innerHTML = L(f.pay === 'online' ? 'online_note' : 'card_note');
   // здача
   const chips = [200, 500, 1000, 2000].filter(x => x >= t.payable).slice(0, 3);
   const custom = f.cash > 0 && !chips.includes(f.cash);
-  $('#cashChips').innerHTML = [`<button type="button" class="chip2${f.cash === 0 ? ' on' : ''}" data-cash="0">Без здачі</button>`]
+  $('#cashChips').innerHTML = [`<button type="button" class="chip2${f.cash === 0 ? ' on' : ''}" data-cash="0">${L('no_change')}</button>`]
     .concat(chips.map(c => `<button type="button" class="chip2${f.cash === c ? ' on' : ''}" data-cash="${c}">${c} ₴</button>`)).join('');
   const inp = $('#fCash'); if (document.activeElement !== inp) inp.value = custom ? String(f.cash) : '';
-  $('#cashHint').innerHTML = f.cash > 0 && t.known && f.cash >= t.payable ? `Підготуємо здачу: <b>${money(f.cash - t.payable)}</b>` : (f.cash > 0 && !t.known ? 'Здачу порахуємо з урахуванням доставки' : '');
+  $('#cashHint').innerHTML = f.cash > 0 && t.known && f.cash >= t.payable ? L('change_ready', { sum: money(f.cash - t.payable) }) : (f.cash > 0 && !t.known ? L('change_later') : '');
   // бонуси: списати, коли вони є; або підказка зареєструватися
   const showBonus = BONUS_ON && f.pay !== 'online';
   $('#foldBonus').classList.toggle('closed', !showBonus);
   if (showBonus) {
     const earn = Math.floor((t.sub - t.bonus) * BP / 100);
     if (ACC.reg && t.cap > 0) {
-      $('#bonusChips').innerHTML = `<button type="button" class="chip2${t.bonus === 0 ? ' on' : ''}" data-bonus="0">Не списувати</button>` +
-        `<button type="button" class="chip2${t.bonus > 0 ? ' on' : ''}" data-bonus="1">Списати ${t.cap} ₴</button>`;
-      $('#bonusHint').innerHTML = `На рахунку <b>${ACC.bal} ₴</b>, можна оплатити до ${BM}% вартості страв. Після виконання замовлення нарахуємо ≈ <b>${earn} ₴</b>.`;
+      $('#bonusChips').innerHTML = `<button type="button" class="chip2${t.bonus === 0 ? ' on' : ''}" data-bonus="0">${L('keep_bonus')}</button>` +
+        `<button type="button" class="chip2${t.bonus > 0 ? ' on' : ''}" data-bonus="1">${L('use_bonus', { sum: money(t.cap) })}</button>`;
+      $('#bonusHint').innerHTML = L('bonus_can_use', { bal: ACC.bal, max: BM, earn });
     } else if (ACC.reg) {
       $('#bonusChips').innerHTML = '';
-      $('#bonusHint').innerHTML = `Бонусів на рахунку поки немає. Після виконання замовлення нарахуємо ≈ <b>${earn} ₴</b>.`;
+      $('#bonusHint').innerHTML = L('bonus_none_yet', { earn });
     } else {
       $('#bonusChips').innerHTML = '';
-      $('#bonusHint').innerHTML = `Зареєструйтесь і отримуйте ${BP}% бонусами: з цього замовлення було б ≈ <b>${earn} ₴</b>. <a href="#" data-acct>Зареєструватися</a>`;
+      $('#bonusHint').innerHTML = L('bonus_invite', { percent: BP, earn });
     }
   }
   // итоги
-  const feeText = f.type === 'pickup' ? 'без доставки' : (t.zone ? (t.status === 'outside' ? 'не доставляємо' : t.status === 'loading' ? 'рахуємо…' : t.later ? 'за адресою' : (t.operator || t.fee === null ? 'уточнить оператор' : money(t.fee))) : '— оберіть район');
+  const feeText = f.type === 'pickup' ? L('fee_pickup') : (t.zone ? (t.status === 'outside' ? L('fee_outside') : t.status === 'loading' ? L('fee_loading') : t.later ? L('fee_by_address') : (t.operator || t.fee === null ? L('fee_operator') : money(t.fee))) : L('fee_no_area'));
   const box = $('#dqBox');
   if (box) { const html = quoteBoxHTML(t.quote); if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; } }
-  $('#sumbox').innerHTML = `<div class="sr"><span>Страви</span><b>${money(t.sub)}</b></div>
-    <div class="sr"><span>Доставка</span><b>${feeText}</b></div>
-    ${t.bonus ? `<div class="sr"><span>🎁 Бонусами</span><b>−${money(t.bonus)}</b></div>` : ''}
-    <div class="sr t"><span>До сплати</span><span>${money(t.payable)}${t.known ? '' : ' + доставка'}</span></div>`;
+  const plus = t.known ? '' : L('plus_delivery');
+  $('#sumbox').innerHTML = `<div class="sr"><span>${L('food')}</span><b>${money(t.sub)}</b></div>
+    <div class="sr"><span>${L('delivery')}</span><b>${feeText}</b></div>
+    ${t.bonus ? `<div class="sr"><span>${L('bonus_sum')}</span><b>−${money(t.bonus)}</b></div>` : ''}
+    <div class="sr t"><span>${L('to_pay')}</span><span>${money(t.payable)}${plus}</span></div>`;
   const btn = $('#submit');
   btn.disabled = !w.can || !totals().n;
-  const label = t.status === 'loading' ? 'Рахуємо доставку…' : t.status === 'error' ? 'Далі: ціна доставки' : 'Оформити замовлення';
-  const action = w.later && t.status !== 'loading' && t.status !== 'error' ? 'Передзамовити' : label;
-  btn.textContent = w.can ? `${action} · ${money(t.payable)}${t.known ? '' : ' + доставка'}` : 'Зараз зачинено';
+  const label = L(t.status === 'loading' ? 'calculating' : t.status === 'error' ? 'next_delivery_price' : 'checkout');
+  const action = w.later && t.status !== 'loading' && t.status !== 'error' ? L('preorder') : label;
+  btn.textContent = w.can ? `${action} · ${money(t.payable)}${plus}` : L('closed_now');
   if (S.tried) showErrs(validate());
 }
 function setTime(value) {
@@ -762,26 +1156,25 @@ function syncWhen(w, root, setSeg) {
   if (document.activeElement !== inp) inp.value = S.form.time;   // поки клієнт вводить, поле не чіпаємо
   inp.classList.toggle('invalid', w.later && w.wrong);
   $('#whenHint').innerHTML = !w.later ? ''
-    : w.time ? `Замовлення на <b>${w.day.label.toLowerCase()} о ${w.time}</b> (за київським часом).`
-    : w.wrong ? `⚠️ На цей час не встигнемо або ми зачинені. Можна <b>${w.range}</b>.`
-    : `Поставте будь-який зручний час <b>${w.range}</b>.`;
+    : w.time ? L('when_chosen', { day: w.day.inline, time: w.time })
+    : L(w.wrong ? 'when_wrong' : 'when_pick', { range: w.range });
 }
 function validate() {
   const f = S.form, t = formTotals(), e = {};
   if (f.type === 'delivery') {
-    if (!f.zone) e.zone = 'Оберіть район доставки';
-    if ((f.address || '').trim().length < 5) e.address = 'Вкажіть вулицю і номер будинку';
+    if (!f.zone) e.zone = L('err_zone');
+    if ((f.address || '').trim().length < 5) e.address = L('err_address');
   }
-  if (!normPhone(f.phone || '')) e.phone = 'Введіть номер, наприклад 098 123 45 67';
-  if (t.status === 'outside') e.address = 'За цією адресою ми не доставляємо';
-  if (f.pay !== 'cash' && !t.known && !t.later) e.pay = f.zone ? 'Для цього району доступна лише оплата готівкою' : 'Спочатку оберіть район доставки';
+  if (!normPhone(f.phone || '')) e.phone = L('err_phone');
+  if (t.status === 'outside') e.address = L('err_outside');
+  if (f.pay !== 'cash' && !t.known && !t.later) e.pay = L(f.zone ? 'err_cash_only' : 'err_zone_first');
   if (f.pay === 'cash' && f.cash > 0) {
-    if (f.cash > 50000) e.cash = 'Занадто велика сума';
-    else if (f.cash < t.payable) e.cash = `Сума менша за замовлення (${money(t.payable)})`;
+    if (f.cash > 50000) e.cash = L('err_cash_big');
+    else if (f.cash < t.payable) e.cash = L('err_cash_small', { sum: money(t.payable) });
   }
   const w = whenState();
-  if (w.later && !w.time) e.when = w.wrong ? `Оберіть час ${w.range}` : 'Вкажіть час';
-  if (!w.can) e.closed = `Замовлення приймаємо щодня ${hh(S.menu.delivery.order_hours[0])}–${hh(S.menu.delivery.order_hours[1])}`;
+  if (w.later && !w.time) e.when = w.wrong ? L('err_when_range', { range: w.range }) : L('err_when');
+  if (!w.can) e.closed = L('err_closed', { from: hh(S.menu.delivery.order_hours[0]), to: hh(S.menu.delivery.order_hours[1]) });
   return e;
 }
 function showErrs(errs) {
@@ -810,6 +1203,7 @@ function buildPayload() {
     seen: seenFee(),   // яку доставку показав застосунок: бот порівняє зі своєю
     when: w.later && w.time ? `${w.day.date} ${w.time}` : undefined,   // передзамовлення (київський час); бот перевірить
     bonus: bonus > 0 ? bonus : undefined,   // скільки бонусів списати; бот сам перевірить баланс і правила
+    lang: LANG,   // мова застосунку: бот відповість нею (приймає лише "uk" чи "en")
   };
 }
 function submit() {
@@ -818,7 +1212,7 @@ function submit() {
     const q = currentQuote();
     if (!q || q.status === 'loading') {
       calcDelivery();
-      toast('Рахуємо доставку: перевірте суму й натисніть ще раз');
+      toast(L('check_again'));
       const box = $('#dqBox'); if (box) box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       return;
     }
@@ -833,11 +1227,11 @@ function submit() {
     return;
   }
   const json = JSON.stringify(buildPayload());
-  if (new TextEncoder().encode(json).length > 3800) { toast('Замовлення завелике: приберіть кілька позицій або скоротіть коментар'); return; }
+  if (new TextEncoder().encode(json).length > 3800) { toast(L('too_big')); return; }
   haptic('success');
   const done = $('#done'), confirmInChat = formTotals().later;   // true лише коли застосунок не зміг показати суму
-  $('b', done).textContent = confirmInChat ? 'Рахуємо доставку…' : 'Відправляємо замовлення…';
-  $('span', done).textContent = confirmInChat ? 'Підтвердіть замовлення в чаті з ботом' : 'Ще мить — і воно у боті';
+  $('b', done).textContent = L(confirmInChat ? 'calculating' : 'sending');
+  $('span', done).textContent = L(confirmInChat ? 'confirm_in_chat' : 'sending_sub');
   done.classList.add('show');
   setTimeout(() => {
     if (inTG) {
@@ -847,13 +1241,13 @@ function submit() {
         // и мы честно говорим об этом, а не показываем «успех».
         setTimeout(() => {
           done.classList.remove('show');
-          toast('Не вдалося відправити замовлення. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.');
+          toast(L('order_stuck'));
         }, 6000);
-      } catch (e) { done.classList.remove('show'); toast('Не вдалося відправити. Спробуйте ще раз'); }
+      } catch (e) { done.classList.remove('show'); toast(L('send_error')); }
     } else {
-      console.info('[перегляд у браузері] замовлення:', JSON.parse(json));
+      console.info('[browser preview] order:', JSON.parse(json));
       done.classList.remove('show');
-      toast('Перегляд у браузері: у Telegram замовлення піде боту ✅' + (tg ? ` [${tg.platform}]` : ''));
+      toast(L('preview_order') + (tg ? ` [${tg.platform}]` : ''));
     }
   }, reduce ? 50 : 1200);
 }
@@ -870,6 +1264,8 @@ function bindGlobal() {
 
   document.addEventListener('click', e => {
     const el = e.target;
+    const lb = el.closest('[data-lang]');
+    if (lb) { setLanguage(lb.dataset.lang); return; }
     const qb = el.closest('.qb');
     if (qb) { change(qb.closest('.qty').dataset.id, Number(qb.dataset.d), qb); return; }
     const add = el.closest('[data-addone]'); if (add) { change(add.dataset.addone, 1, add); return; }
@@ -962,12 +1358,14 @@ function filter(raw) {
     let vis = 0;
     $$('.card', sec).forEach(c => {
       const it = S.menu.items[c.dataset.id];
-      const hit = !q || (it.name + ' ' + it.description).toLowerCase().includes(q);
+      const own = `${it.name} ${it.description}`;   // іншою мовою шукаємо і за перекладом, і за українською назвою
+      const text = LANG === 'uk' ? own : `${mt(it.name)} ${mt(it.description)} ${own}`;
+      const hit = !q || text.toLowerCase().includes(q);
       c.hidden = !hit;
       if (hit) { vis++; if (q) c.classList.add('in'); }
     });
     sec.hidden = vis === 0 || (!q && sec.dataset.cat !== S.cat); if (!sec.hidden) any = true;
-    const cnt = $('small', sec); if (cnt) cnt.textContent = `${vis} ${plural(vis, ['страва', 'страви', 'страв'])}`;
+    const cnt = $('small', sec); if (cnt) cnt.textContent = `${vis} ${dishWord(vis)}`;
   });
   markTab(!!q);
   $('#empty').hidden = any;
@@ -983,13 +1381,40 @@ function spawnEmbers() {
   box.innerHTML = html;
 }
 
+/* ───────── зміна мови ───────── */
+function applyStatic() {   // написи з index.html: data-i18n (текст), data-i18n-aria і data-i18n-ph (атрибути)
+  document.documentElement.lang = LANG;
+  document.title = L('doc_title');
+  $$('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', L(el.dataset.i18nAria)); });
+  $$('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', L(el.dataset.i18nPh)); });
+  $$('#lang button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
+}
+function showLoadError() {
+  $('#menu').innerHTML = `<div class="err-box">😕<b>${L('load_failed')}</b><p>${L('check_net')}</p><button class="cta" onclick="location.reload()">${L('reload')}</button></div>`;
+}
+function setLanguage(lang) {   // перемикач UK / EN: діє одразу й запам'ятовується
+  if (!LANGS.includes(lang) || lang === LANG) return;
+  LANG = lang;
+  store.set('lang', { lang, at: BOT_SIDE });
+  haptic('light');
+  applyStatic();
+  if (!S.menu) { if (S.failed) showLoadError(); return; }
+  renderChips(); renderMenu(true); renderFoot();
+  filter($('#q').value);
+  updateBar(false);
+  if (S.sheet) renderSheet(0);
+}
+
 /* ───────── запуск ───────── */
 async function init() {
-  applyTheme(); initTelegram(); spawnEmbers(); bindGlobal();
+  applyTheme(); initTelegram(); spawnEmbers(); applyStatic(); bindGlobal();
   try {
-    S.menu = await loadMenu();
+    const [menu, words] = await Promise.all([loadMenu(), loadWords()]);
+    S.menu = menu; S.words = words;
   } catch (e) {
-    $('#menu').innerHTML = `<div class="err-box">😕<b>Не вдалося завантажити меню</b><p>Перевірте інтернет і спробуйте ще раз.</p><button class="cta" onclick="location.reload()">Оновити</button></div>`;
+    S.failed = true;
+    showLoadError();
     return;
   }
   if (!S.menu.delivery.zones.some(z => z.id === S.form.zone)) S.form.zone = null;
@@ -1000,7 +1425,7 @@ async function init() {
   $('#acctBtn').hidden = !BONUS_ON;   // кнопка кабінету є лише коли діє бонусна програма
   if (Q.get('view') === 'info') openSheet('info');   // служебный параметр: открыть «Доставка й оплата» (для проверки вида)
   if (Q.get('view') === 'acct' && BONUS_ON) openSheet('acct');   // и кабінет
-  if (justOrdered) setTimeout(() => toast(`✅ Замовлення №${justOrdered} надіслано. Стежте за статусом у чаті`), 500);
+  if (justOrdered) setTimeout(() => toast(L('order_sent', { n: justOrdered })), 500);
 }
 init();
 })();

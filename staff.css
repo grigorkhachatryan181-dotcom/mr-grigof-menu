@@ -25,11 +25,18 @@ body {
 header { padding: 14px 16px 6px; background: linear-gradient(var(--bg2), var(--bg)); }
 header h1 { margin: 0; font-size: 21px; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#langs { display: flex; flex: none; gap: 4px; }
+#langs button {
+  min-width: 40px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+  font: 600 12.5px var(--font); color: var(--muted); background: var(--input);
+}
+#langs button[aria-pressed="true"] { color: #fff; border-color: transparent; background: var(--grad); }
 
-nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 8px 12px; background: var(--bg); }
+nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: var(--bg); }
 nav button {
-  flex: 1 1 auto; min-width: 0; padding: 10px 4px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
-  font: 600 13px var(--font); color: var(--muted); background: var(--input);
+  flex: 1 1 auto; min-width: 0; padding: 10px 3px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+  font: 600 12px var(--font); color: var(--muted); background: var(--input);
 }
 nav button[aria-selected="true"] { color: #fff; border-color: transparent; background: var(--grad); }
 
@@ -38,8 +45,9 @@ main { padding: 4px 12px calc(28px + env(safe-area-inset-bottom, 0px)); max-widt
 .order.s-new { border-color: #ff7a45; box-shadow: 0 0 0 1px rgba(255, 122, 69, .35); }
 summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-.card > summary::after { content: "Відкрити ▾"; display: block; margin-top: 8px; font: 600 13px var(--font); color: var(--warn); }
-.card[open] > summary::after { content: "Згорнути ▴"; }
+.card > summary::after { content: attr(data-open); display: block; margin-top: 8px; font: 600 13px var(--font); color: var(--warn); }
+.card[open] > summary::after { content: attr(data-close); }
+.card[open] > summary .when-closed { display: none; } /* у відкритій картці час показує розділ «Час» */
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
 .head b { overflow-wrap: anywhere; }
 .badge { flex: none; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--input); border: 1px solid var(--line); }
@@ -73,6 +81,21 @@ input.full { display: block; width: 100%; margin-top: 6px; padding: 12px; }
 .btn.danger { color: var(--danger); border-color: currentColor; background: transparent; }
 .btn.ghost { color: var(--muted); background: transparent; }
 .btn.wide { width: 100%; margin-top: 10px; }
+.btn.big { min-height: 56px; margin-top: 16px; font-size: 17px; }
+.btn.cancel { display: flex; min-height: 36px; margin: 8px auto 0; border-color: transparent; font-size: 13px; font-weight: 500; color: var(--danger); background: transparent; text-decoration: underline; }
+
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin: 10px 0 0; padding: 0; list-style: none; }
+.steps li { padding-top: 6px; border-top: 4px solid var(--line); font-size: 10.5px; line-height: 1.2; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
+.steps li.past { border-top-color: rgba(255, 107, 53, .55); }
+.steps li.now { border-top-color: #ff6b35; color: var(--text); font-weight: 800; }
+.hint { margin-top: 12px; padding: 12px; border: 2px solid #ff7a45; border-radius: 12px; font-size: 16px; font-weight: 700; background: var(--input); }
+
+.fold { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.fold > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 8px 12px; font-weight: 600; }
+.fold > summary::after { content: "▾"; color: var(--warn); }
+.fold[open] > summary::after { content: "▴"; }
+.fold > div { padding: 0 12px 12px; }
+.picker h3 { margin: 14px 0 8px; font-size: 14px; }
 
 .section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .section h3 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }

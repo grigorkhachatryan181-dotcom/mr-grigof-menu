@@ -97,6 +97,17 @@ h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; line
   .brand p { display: none; }   /* на узких экранах подпись уступает место трём кнопкам */
 }
 
+/* перемикач мови UK / EN під назвою кафе */
+.sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.sub p { margin: 0; min-width: 0; }
+.lang { flex: none; display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.lang button {
+  position: relative; min-width: 36px; padding: 4px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+  font: 700 12px/1.35 var(--font); letter-spacing: .03em; cursor: pointer; transition: background .25s, color .25s;
+}
+.lang button::after { content: ""; position: absolute; inset: -8px -1px; }   /* пальцем легше влучити, ніж виглядає */
+.lang button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
 /* склад блюда: убрать ингредиент и платные добавки */
 .tune { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--input); color: var(--text); font: 700 12px var(--font); cursor: pointer; white-space: nowrap; }
 .tune i { font-style: normal; color: #ff8a4d; }
