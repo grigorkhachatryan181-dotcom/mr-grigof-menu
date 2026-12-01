@@ -81,6 +81,8 @@ const I18N = /*I18N-BEGIN*/{
   "eta_extra_note": " · з них +{extra} хв додало кафе",
   "weekdays": "нд,пн,вт,ср,чт,пт,сб",
   "due_at": "{day} {date} о {time}",
+  "leave_at": "Виїхати: {day} {date} о {time}",
+  "client_waits": "клієнт чекає о {time}",
   "km": "км",
   "changed": "змінений склад",
   "items_cut": "Склад і коментар не вмістилися: дивіться повідомлення бота.",
@@ -255,6 +257,8 @@ const I18N = /*I18N-BEGIN*/{
   "eta_extra_note": " · из них +{extra} мин добавило кафе",
   "weekdays": "вс,пн,вт,ср,чт,пт,сб",
   "due_at": "{day} {date} в {time}",
+  "leave_at": "Выехать: {day} {date} в {time}",
+  "client_waits": "клиент ждёт в {time}",
   "km": "км",
   "changed": "изменён состав",
   "items_cut": "Состав и комментарий не поместились: смотрите сообщения бота.",
@@ -429,6 +433,8 @@ const I18N = /*I18N-BEGIN*/{
   "eta_extra_note": " · incl. +{extra} min added by the cafe",
   "weekdays": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
   "due_at": "{day} {date} at {time}",
+  "leave_at": "Leave: {day} {date} at {time}",
+  "client_waits": "the client expects it at {time}",
   "km": "km",
   "changed": "changed ingredients",
   "items_cut": "Items and comment did not fit: see the bot messages.",
@@ -682,14 +688,17 @@ function timeText(info) {
   if (kind === 'wait') return t('eta_wait', { minutes: minutes(info[1], info[2]), note });
   return t('eta_clock', { clock: info[1], minutes: minutes(info[2], info[3]), note });
 }
-function dueText(due) {
+function dueText(due, key = 'due_at') {
   const [date, time] = due.split(' ');
   const [year, month, day] = date.split('-');
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  return `⏰ ${t('due_at', { day: t('weekdays').split(',')[weekday], date: `${day}.${month}`, time })}`;
+  return `⏰ ${t(key, { day: t('weekdays').split(',')[weekday], date: `${day}.${month}`, time })}`;
 }
 const payLine = (o, kind) => line(() => payText(o.pay), kind);
 const dueLine = (o) => line(o.due && (() => dueText(o.due)), 'warn');
+// кур'єрові важливо, коли виїхати (рахує бот: leave); час клієнта — дрібніше під ним
+const leaveLines = (o) => (o.leave ? [line(() => dueText(o.leave, 'leave_at'), 'warn'),
+  line(() => t('client_waits', { time: o.due.split(' ')[1] }), 'muted')] : dueLine(o));
 const timeLine = (o, kind) => line(o.t && (() => timeText(o.t)), kind || 'muted');
 const badge = (o) => el('span', { class: `badge s-${o.st}` }, T(`st_${o.st}`));
 const line = (text, kind) => (text ? el('div', { class: `line ${kind || ''}` }, text) : null);
@@ -734,7 +743,7 @@ function freeView() {
     el('div', { class: 'head' }, el('b', {}, T('delivery_n', { n: o.id })), badge(o)),
     line(() => `📍 ${o.z || o.km ? place(o)() : t('area_unknown')}`, 'strong'),
     line(() => t('your_pay', { pay: grn(o.earn) }), 'earn'),
-    payLine(o), dueLine(o), timeLine(o),
+    payLine(o), leaveLines(o), timeLine(o),
     button(T('take'), 'primary wide', () => send({ a: 'take', o: o.id })))), hidden()];
 }
 
@@ -761,7 +770,7 @@ function myOrder(o) {
     line(() => t('your_pay', { pay: grn(o.earn) }), 'earn'),
     el('div', { class: 'row' }, o.adr ? button(T('route'), '', () => openMap(o)) : null),
     phoneRow(o.tel),
-    payLine(o, 'pay'), dueLine(o), timeLine(o),
+    payLine(o, 'pay'), leaveLines(o), timeLine(o),
     itemsList(o), line(o.c && `💬 ${o.c}`, 'note'),
     el('div', { class: 'row actions' }, actions),
     el('details', { class: 'sub' }, el('summary', {}, T('write_cafe')),
