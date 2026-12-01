@@ -64,6 +64,14 @@ function getJSON(url) {
   return result;
 }
 
+// якщо карта не знає всю назву (люди пишуть перше слово по-своєму), пробуємо останнє слово — прізвище
+const FALLBACK_MIN_WORD = 5;
+function fallbackStreet(street) {
+  const words = street.split(/\s+/);
+  const last = words[words.length - 1];
+  return words.length > 1 && last.length >= FALLBACK_MIN_WORD ? last : null;
+}
+
 /* status: ok — пораховано; unknown — уточнить оператор; outside — сюди не доставляємо;
    error — карта не відповіла (тоді порахує бот після відправки). Ніколи не кидає винятків. */
 async function quote(delivery, zoneId, address) {
@@ -71,12 +79,18 @@ async function quote(delivery, zoneId, address) {
   const zone = zones.find(z => z.id === zoneId), parts = splitAddress(address);
   if (!rules || !zone || !parts) return { status: 'unknown', noHouse: !parts };
   try {
-    const params = new URLSearchParams({ street: `${parts[1]} ${parts[0]}`, city: zone.city || 'Одеса', country: 'Україна', format: 'jsonv2', limit: '5', addressdetails: '1', 'accept-language': 'uk' });
-    const found = await getJSON(`${GEOCODER_URL}?${params}`);
+    const geocode = street => getJSON(`${GEOCODER_URL}?${new URLSearchParams({ street: `${parts[1]} ${street}`, city: zone.city || 'Одеса', country: 'Україна', format: 'jsonv2', limit: '5', addressdetails: '1', 'accept-language': 'uk' })}`);
+    let found = await geocode(parts[0]);
+    const shortened = found.length ? null : fallbackStreet(parts[0]);
+    if (shortened) found = await geocode(shortened);
     const houses = found.filter(x => x.address && x.address.house_number);
     const approx = !houses.length;
     let inside;
-    if (approx) {
+    if (shortened) {
+      // неповній назві віримо, лише коли це точний будинок у наших районах і така вулиця одна
+      inside = houses.filter(x => placeInZone(x, zones));
+      if (!inside.length || new Set(found.map(x => (x.address || {}).road)).size !== 1) return { status: 'unknown' };
+    } else if (approx) {
       inside = shortStreet(found, zones);
       if (!inside.length) return { status: 'unknown' };
     } else {
