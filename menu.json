@@ -1735,7 +1735,21 @@
   "cheese_filling": "сирна начинка"
  },
  "extra_prices": {
-  "default": 30
+  "default": 30,
+  "cheese": 20,
+  "potato": 15,
+  "mushroom": 25,
+  "tomato": 20,
+  "olives": 30,
+  "pineapple": 30,
+  "chicken": 60,
+  "veal": 60,
+  "frank": 30,
+  "suluguni": 30,
+  "corn": 25,
+  "pickles": 20,
+  "onion": 5,
+  "red_onion": 5
  },
  "extra_sets": {
   "pizza": [
@@ -1809,5 +1823,5 @@
    "greens"
   ]
  },
- "version": "de655337"
+ "version": "1f21164a"
 }
