@@ -124,8 +124,22 @@ const I18N = /*I18N-BEGIN*/{
   "bonuses": "Бонуси",
   "program_head": "🎁 Бонусна програма",
   "signup_head": "📝 Як зареєструватися",
-  "signup_how": "Це займе хвилину: натисніть кнопку, поділіться номером Telegram (одним дотиком), напишіть ім'я та пошту.",
-  "signup_consent": "Номер, ім'я та пошту ми зберігаємо для бонусної програми й сповіщень про замовлення. Після видалення акаунта вони й бонуси зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.",
+  "signup_how": "Це займе хвилину: натисніть кнопку, поділіться номером Telegram (одним дотиком), напишіть ім'я, прізвище й пошту та, якщо хочете, адресу доставки.",
+  "signup_consent": "Номер, ім'я, прізвище, пошту та (якщо вкажете) адресу доставки ми зберігаємо для бонусної програми, замовлень і сповіщень про них. Після видалення акаунта вони й бонуси зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.",
+  "name_head": "Ім'я та прізвище",
+  "first_name": "Ім'я",
+  "last_name": "Прізвище",
+  "last_name_missing": "Прізвища ще немає: допишіть його й збережіть.",
+  "save_name": "Зберегти ім'я",
+  "my_address": "🏠 Моя адреса",
+  "my_address_saved": "Ця адреса сама підставляється в замовленнях.",
+  "my_address_none": "Збережіть адресу, і вона сама підставлятиметься в замовленнях.",
+  "save_address": "Зберегти адресу",
+  "delete_address": "Видалити адресу",
+  "confirm_delete_address": "Видалити збережену адресу?",
+  "saved_address_used": "✅ Це ваша збережена адреса.",
+  "save_as_mine": "Зберегти як мою адресу",
+  "err_names": "Ім'я та прізвище: від 2 до 60 символів кожне.",
   "signup": "Зареєструватися",
   "not_now": "Пізніше",
   "cart_title": "Кошик",
@@ -156,7 +170,11 @@ const I18N = /*I18N-BEGIN*/{
   "seg_pickup": "🛍 Самовивіз",
   "area": "Район",
   "address": "Адреса",
-  "address_ph": "Вулиця, будинок, під'їзд, поверх, квартира",
+  "address_ph": "Лише вулиця й номер будинку",
+  "entrance": "Парадна",
+  "floor": "Поверх",
+  "apartment": "Квартира",
+  "parts_hint": "Необов'язково: у приватному будинку цього немає.",
   "address_hint": "Спочатку вулиця й номер будинку: суму доставки порахуємо тут одразу ({tariff} дорогою від кафе). Лише вулиця, будинок і район передаються в карти © OpenStreetMap та OSRM.",
   "pickup_note": "📍 Самовивіз: <b>{address}</b>",
   "when_label": "Коли?",
@@ -300,8 +318,22 @@ const I18N = /*I18N-BEGIN*/{
   "bonuses": "Bonuses",
   "program_head": "🎁 Bonus program",
   "signup_head": "📝 How to sign up",
-  "signup_how": "It takes a minute: tap the button, share your Telegram number (one tap), then type your name and email.",
-  "signup_consent": "We store your number, name and email for the bonus program and order notifications. If you delete the account, they and your bonuses are kept so we can restore them when you come back; you can ask us to erase them permanently.",
+  "signup_how": "It takes a minute: tap the button, share your Telegram number (one tap), then type your first and last name, email and, if you like, your delivery address.",
+  "signup_consent": "We store your number, first and last name, email and, if you give it, your delivery address for the bonus program, your orders and notifications about them. If you delete the account, they and your bonuses are kept so we can restore them when you come back; you can ask us to erase them permanently.",
+  "name_head": "Your name",
+  "first_name": "First name",
+  "last_name": "Last name",
+  "last_name_missing": "Your last name is missing: add it and save.",
+  "save_name": "Save name",
+  "my_address": "🏠 My address",
+  "my_address_saved": "This address is filled in for your orders.",
+  "my_address_none": "Save your address and it will be filled in for your orders.",
+  "save_address": "Save address",
+  "delete_address": "Delete address",
+  "confirm_delete_address": "Delete the saved address?",
+  "saved_address_used": "✅ This is your saved address.",
+  "save_as_mine": "Save as my address",
+  "err_names": "First and last name: 2 to 60 characters each.",
   "signup": "Sign up",
   "not_now": "Later",
   "cart_title": "Cart",
@@ -332,7 +364,11 @@ const I18N = /*I18N-BEGIN*/{
   "seg_pickup": "🛍 Pickup",
   "area": "Area",
   "address": "Address",
-  "address_ph": "Street, building, entrance, floor, flat",
+  "address_ph": "Street and building number only",
+  "entrance": "Entrance",
+  "floor": "Floor",
+  "apartment": "Apartment",
+  "parts_hint": "Optional: private houses have none of these.",
   "address_hint": "Start with the street and building number: we calculate the delivery fee right here ({tariff} by road from the cafe). Only the street, building and area are sent to the © OpenStreetMap and OSRM map services.",
   "pickup_note": "📍 Pickup: <b>{address}</b>",
   "when_label": "When?",
@@ -427,15 +463,37 @@ const BM = Math.max(0, parseInt(Q.get('bm') || '0', 10) || 0);   // скільк
 const ACC = { reg: Q.get('reg') === '1', bal: Math.max(0, parseInt(Q.get('bal') || '0', 10) || 0), name: (Q.get('nm') || '').slice(0, 40) };
 const BONUS_ON = BP > 0;
 
+// Ім'я, прізвище й збережену адресу бот кладе в частину посилання після «#» (me=…): на сервер сторінки вона не
+// передається. Це лише для показу: все, що клієнт змінює, бот перевіряє сам.
+function readProfile() {
+  const part = location.hash.replace(/^#/, '').split(/[&?]/).find(p => p.startsWith('me='));
+  if (!part) return null;
+  try {
+    let b = part.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    const a = Array.isArray(data.a) ? data.a.map(v => String(v || '')) : null;
+    const saved = a && a[0] && a[1]
+      ? { zone: a[0], address: a[1], entrance: a[2] || '', floor: a[3] || '', apartment: a[4] || '' } : null;
+    return { name: String(data.n || ''), lastName: String(data.l || ''), saved };
+  } catch (e) { return null; }
+}
+const PROFILE = ACC.reg ? readProfile() : null;
+const SAVED = PROFILE ? PROFILE.saved : null;
+
 /* ───────── состояние ───────── */
 const S = {
   menu: null,
   words: {},   // переклади меню з menu_en.json
   cart: store.get('cart', {}),
-  form: Object.assign({ type: 'delivery', zone: null, address: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false, later: false, day: '', time: '' }, store.get('form', {})),
+  form: Object.assign({ type: 'delivery', zone: null, address: '', entrance: '', floor: '', apartment: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false, later: false, day: '', time: '' }, store.get('form', {})),
   sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
   opts: { r: [], a: [] },   // зміни складу у відкритій картці страви: r — прибрати, a — додати
+  saveAddress: false,   // «зберегти як мою адресу»: лише коли клієнт сам позначив, не запам'ятовується
+  cab: null,   // те, що клієнт редагує в кабінеті
 };
+// збережена адреса підставляється щоразу; іншу клієнт вводить лише для цього замовлення
+if (SAVED) Object.assign(S.form, SAVED);
 S.form.cash = 0;
 S.form.useBonus = false;   // списання бонусів вмикають щоразу заново, у збереженій формі цього немає
 S.form.later = false; S.form.day = ''; S.form.time = '';   // час передзамовлення теж обирають щоразу заново
@@ -759,6 +817,7 @@ function toast(msg) {
 /* ───────── шторка ───────── */
 function openSheet(kind) {
   S.sheet = kind;
+  if (kind === 'acct') S.cab = null;   // кабінет щоразу відкривається зі збереженими даними
   renderSheet(0);
   document.body.classList.add('sheet-open');
   $('#overlay').classList.add('open'); $('#sheet').classList.add('open');
@@ -882,7 +941,12 @@ function infoHTML() {
 
 /* кабінет: бонуси і акаунт (реєстрація відбувається в чаті з ботом: лише там Telegram дає номер телефону) */
 function sendAction(action) {
-  const json = JSON.stringify({ v: 1, action, lang: LANG });   // lang — щоб бот відповів тією ж мовою
+  sendJSON(JSON.stringify({ v: 1, action, lang: LANG }));   // lang — щоб бот відповів тією ж мовою
+}
+function sendProfile(action, data) {   // зміни з кабінету: бот перевіряє все сам
+  sendJSON(JSON.stringify(Object.assign({}, data, { v: 1, action, lang: LANG })));
+}
+function sendJSON(json) {
   haptic('light');
   if (inTG) {
     try {
@@ -895,6 +959,65 @@ function sendAction(action) {
     toast(L('preview_action') + (tg ? ` [${tg.platform}]` : ''));
   }
 }
+/* ім'я, прізвище та збережена адреса: змінюються тут, а зберігає їх бот (застосунок при цьому закривається) */
+function cabinetHTML() {
+  const c = S.cab || (S.cab = Object.assign({ zone: null, address: '', entrance: '', floor: '', apartment: '' }, SAVED || {},
+    { name: PROFILE.name, lastName: PROFILE.lastName }));
+  const zones = S.menu.delivery.zones.map(z => `<button type="button" class="zone${z.id === c.zone ? ' on' : ''}" data-cab-zone="${z.id}"><span class="rd"></span><span class="zt">${esc(mt(z.title))}</span></button>`).join('');
+  return `<div class="icard"><div class="ih">${L('name_head')}</div>
+      <label class="lbl" for="cName">${L('first_name')}</label>
+      <input id="cName" data-cab="name" type="text" maxlength="60" autocomplete="given-name" value="${esc(c.name)}">
+      <label class="lbl" for="cLast">${L('last_name')}</label>
+      <input id="cLast" data-cab="lastName" type="text" maxlength="60" autocomplete="family-name" value="${esc(c.lastName)}">
+      ${PROFILE.lastName ? '' : `<div class="hint">${L('last_name_missing')}</div>`}
+      <div class="ferr" data-cab-err="name"></div>
+      <button class="cta ghost" data-save-name>${L('save_name')}</button></div>
+    <div class="icard"><div class="ih">${L('my_address')}</div>
+      <p class="ip">${L(SAVED ? 'my_address_saved' : 'my_address_none')}</p>
+      <label class="lbl">${L('area')}</label><div class="zones">${zones}</div>
+      <label class="lbl" for="cAddr">${L('address')}</label>
+      <textarea id="cAddr" data-cab="address" rows="2" maxlength="200" placeholder="${L('address_ph')}">${esc(c.address)}</textarea>
+      ${partsHTML(c, 'data-cab')}
+      <div class="ferr" data-cab-err="address"></div>
+      <button class="cta" data-save-address>${L('save_address')}</button>
+      ${SAVED ? `<button class="cta ghost" data-delete-address>${L('delete_address')}</button>` : ''}</div>`;
+}
+function cabError(kind, text) {
+  const box = $(`[data-cab-err="${kind}"]`);
+  if (box) box.textContent = text;
+  haptic('warning');
+}
+function saveName() {
+  const tidy = v => String(v || '').trim().replace(/\s+/g, ' ');
+  const name = tidy(S.cab.name), lastName = tidy(S.cab.lastName);
+  if (name.length < 2 || lastName.length < 2) { cabError('name', L('err_names')); return; }
+  sendProfile('save_name', { name, last_name: lastName });
+}
+function saveCabAddress() {
+  const c = S.cab, address = String(c.address || '').trim();
+  if (!S.menu.delivery.zones.some(z => z.id === c.zone)) { cabError('address', L('err_zone')); return; }
+  if (address.length < 5) { cabError('address', L('err_address')); return; }
+  const data = { zone: c.zone, address };
+  PARTS.forEach(name => { const value = String(c[name] || '').trim(); if (value) data[name] = value; });
+  Object.assign(S.form, { entrance: '', floor: '', apartment: '' }, data);
+  saveForm();
+  sendProfile('save_address', data);
+}
+function deleteAddress() {
+  const remove = () => {
+    Object.assign(S.form, { address: '', entrance: '', floor: '', apartment: '' });   // і на цьому телефоні не лишаємо
+    saveForm();
+    sendProfile('delete_address', {});
+  };
+  const text = L('confirm_delete_address');
+  try {
+    if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) {
+      tg.showConfirm(text, ok => { if (ok) remove(); });
+      return;
+    }
+  } catch (e) { /* впадемо на звичайне вікно */ }
+  if (window.confirm(text)) remove();
+}
 function acctHTML() {
   const rules = `<p class="ip">${L('rule_earn', { percent: BP })}</p>
     <p class="ip">${L('rule_spend', { max: BM })}</p>`;
@@ -902,6 +1025,7 @@ function acctHTML() {
     return head(L('my_account')) + `<div class="sh-body info">
       <div class="icard"><div class="ih">${L('balance_head')}</div><b class="bignum">${ACC.bal} ₴</b>
         <p class="ip">${ACC.name ? L('hello_name', { name: esc(ACC.name) }) : L('registered')}</p></div>
+      ${PROFILE ? cabinetHTML() : ''}
       <div class="icard"><div class="ih">${L('how_head')}</div>${rules}
         <p class="ip">${L('how_text')}</p></div>
       <button class="cta" data-close>${L('got_it')}</button>
@@ -1022,6 +1146,18 @@ function seg(id, items, active) {
   const i = Math.max(0, items.findIndex(x => x[0] === active));
   return `<div class="seg" id="${id}" style="--n:${items.length};--i:${i}"><i class="thumb"></i>${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === active ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
+/* парадна, поверх і квартира: необов'язкові, до 10 знаків, у них бувають літери («5а»), тому цифрова
+   клавіатура лише в поверху. У карти вони не передаються. */
+const PARTS = ['entrance', 'floor', 'apartment'];
+function partsHTML(f, attr = 'data-flat') {   // data-flat — форма замовлення, data-cab — кабінет (data-part зайняте стравою)
+  const fields = PARTS.map(name => `<label><span>${L(name)}</span><input ${attr}="${name}" type="text" maxlength="10" autocomplete="off"${name === 'floor' ? ' inputmode="numeric"' : ''} value="${esc(f[name] || '')}"></label>`).join('');
+  return `<div class="parts">${fields}</div><div class="hint">${L('parts_hint')}</div>`;
+}
+/* збережена адреса: чи саме вона зараз у формі і чи можна запропонувати зберегти введену */
+const addressId = a => ['zone', 'address', ...PARTS].map(k => String(a[k] || '').trim()).join('\n');
+const usesSaved = () => !!SAVED && addressId(S.form) === addressId(SAVED);
+const canSaveAddress = () => !!PROFILE && S.form.type === 'delivery' && !!S.form.zone
+  && String(S.form.address || '').trim().length >= 5 && !usesSaved();
 function formHTML() {
   const f = S.form, d = S.menu.delivery;
   const zones = d.zones.map(z => `<button type="button" class="zone" data-zone="${z.id}"><span class="rd"></span><span class="zt">${esc(mt(z.title))}</span>
@@ -1037,6 +1173,9 @@ function formHTML() {
       <label class="lbl" for="fAddr">${L('address')}</label>
       <textarea id="fAddr" rows="2" maxlength="200" placeholder="${L('address_ph')}" autocomplete="street-address">${esc(f.address)}</textarea>
       <div class="ferr" data-err="address"></div>
+      ${partsHTML(f)}
+      <div class="hint" id="savedNote" hidden>${L('saved_address_used')}</div>
+      <label class="savebox" id="saveRow" hidden><input type="checkbox" id="fSaveAddr"><span>${L('save_as_mine')}</span></label>
       ${d.distance ? `<div id="dqBox"></div>
       <div class="hint">${L('address_hint', { tariff: tariffText() })}</div>` : ''}
     </div></div>
@@ -1090,6 +1229,11 @@ function syncForm() {
   $('#foldDelivery').classList.toggle('closed', f.type !== 'delivery');
   $('#foldPickup').classList.toggle('closed', f.type !== 'pickup');
   $$('.zone', root).forEach(z => z.classList.toggle('on', z.dataset.zone === f.zone));
+  if ($('#saveRow', root)) {
+    $('#saveRow').hidden = !canSaveAddress();
+    $('#fSaveAddr').checked = S.saveAddress;
+    $('#savedNote').hidden = !(f.type === 'delivery' && usesSaved());
+  }
   const w = whenState();
   if ($('#segWhen', root)) syncWhen(w, root, setSeg);
   // оплата картой/онлайн недоступна, если цена доставки неизвестна
@@ -1190,6 +1334,7 @@ function seenFee() {
 }
 function buildPayload() {
   const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus, w = whenState();
+  const part = name => (f.type === 'delivery' && String(f[name] || '').trim()) || undefined;   // порожні не надсилаємо
   return {
     v: 1, mv: S.menu.version || '',
     items: Object.entries(S.cart).filter(([k]) => itemOf(k)).map(([k, q]) => {
@@ -1198,6 +1343,8 @@ function buildPayload() {
     }),
     type: f.type, zone: f.type === 'delivery' ? f.zone : null,
     address: f.type === 'delivery' ? f.address.trim() : '',
+    entrance: part('entrance'), floor: part('floor'), apartment: part('apartment'),
+    save_address: canSaveAddress() && S.saveAddress ? true : undefined,   // лише за явним вибором клієнта
     phone, comment: (f.comment || '').trim(),
     pay: f.pay, cash: f.pay === 'cash' && f.cash > 0 ? f.cash : null,
     seen: seenFee(),   // яку доставку показав застосунок: бот порівняє зі своєю
@@ -1282,6 +1429,15 @@ function bindGlobal() {
     if (el.closest('#acctBtn') || el.closest('[data-acct]')) { e.preventDefault(); openSheet('acct'); haptic('light'); return; }
     if (el.closest('[data-acct-register]')) { sendAction('register'); return; }
     if (el.closest('[data-acct-delete]')) { sendAction('delete_account'); return; }
+    const cabZone = el.closest('[data-cab-zone]');
+    if (cabZone) {
+      S.cab.zone = cabZone.dataset.cabZone;
+      $$('[data-cab-zone]').forEach(b => b.classList.toggle('on', b === cabZone));
+      haptic('light'); return;
+    }
+    if (el.closest('[data-save-name]')) { saveName(); return; }
+    if (el.closest('[data-save-address]')) { saveCabAddress(); return; }
+    if (el.closest('[data-delete-address]')) { deleteAddress(); return; }
     const bn = el.closest('[data-bonus]'); if (bn) { S.form.useBonus = bn.dataset.bonus === '1'; haptic('light'); syncForm(); return; }
     const ext = el.closest('a[data-ext]'); if (ext) { e.preventDefault(); openLink(ext.href); return; }
     if (el.closest('#searchBtn')) { toggleSearch(); return; }
@@ -1305,6 +1461,8 @@ function bindGlobal() {
     if (t.id === 'fAddr') S.form.address = t.value;
     else if (t.id === 'fPhone') S.form.phone = t.value;
     else if (t.id === 'fComment') S.form.comment = t.value;
+    else if (t.dataset && t.dataset.flat) S.form[t.dataset.flat] = t.value;
+    else if (t.dataset && t.dataset.cab) { if (S.cab) S.cab[t.dataset.cab] = t.value; return; }
     else if (t.id === 'fCash') S.form.cash = Math.min(Number(t.value.replace(/\D/g, '')) || 0, 999999);
     else if (t.id === 'q') { filter(t.value); return; }
     else if (t.id === 'fTime') { setTime(t.value); return; }
@@ -1313,6 +1471,7 @@ function bindGlobal() {
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'fAddr') calcDelivery();
+    if (e.target.id === 'fSaveAddr') { S.saveAddress = e.target.checked; haptic('light'); }
     if (e.target.id === 'fTime') setTime(e.target.value);
   });
   document.addEventListener('focusout', e => {

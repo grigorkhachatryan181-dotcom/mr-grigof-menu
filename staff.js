@@ -94,6 +94,9 @@ const I18N = /*I18N-BEGIN*/{
   "area_unknown": "район уточнюється",
   "address_unknown": "Адресу уточніть у кафе",
   "no_address": "без адреси",
+  "addr_entrance": "Парадна: {value}",
+  "addr_floor": "Поверх: {value}",
+  "addr_apartment": "Квартира: {value}",
   "no_free": "Вільних доставок зараз немає. Коли з'явиться нова, вона буде в групі кур'єрів.",
   "take": "✅ Забрати замовлення",
   "go": "🛵 Виїхав",
@@ -156,6 +159,11 @@ const I18N = /*I18N-BEGIN*/{
   "q_cooking": "Замовлення вже готується 👨‍🍳",
   "no_orders": "Активних замовлень немає.",
   "c_off": "вимкнений",
+  "c_deleted": "Дані видалено",
+  "c_registered": "📝 Зареєстрований {date}",
+  "c_unregistered": "Не зареєстрований: нових доставок не бере",
+  "forget": "🗑 Видалити дані кур'єра",
+  "confirm_forget": "Видалити ім'я й телефон кур'єра «{name}»? Історія доставок лишиться без особистих даних, а кур'єр має зареєструватися знову.",
   "c_busy": "везе: {n}",
   "c_free": "вільний",
   "c_today": "Сьогодні: доставок {d} · заробіток {e} ₴ · готівка {cash} ₴",
@@ -270,6 +278,9 @@ const I18N = /*I18N-BEGIN*/{
   "area_unknown": "район уточняется",
   "address_unknown": "Адрес уточните в кафе",
   "no_address": "без адреса",
+  "addr_entrance": "Парадная: {value}",
+  "addr_floor": "Этаж: {value}",
+  "addr_apartment": "Квартира: {value}",
   "no_free": "Свободных доставок сейчас нет. Когда появится новая, она будет в группе курьеров.",
   "take": "✅ Забрать заказ",
   "go": "🛵 Выехал",
@@ -332,6 +343,11 @@ const I18N = /*I18N-BEGIN*/{
   "q_cooking": "Заказ уже готовится 👨‍🍳",
   "no_orders": "Активных заказов нет.",
   "c_off": "отключён",
+  "c_deleted": "Данные удалены",
+  "c_registered": "📝 Зарегистрирован {date}",
+  "c_unregistered": "Не зарегистрирован: новые доставки не берёт",
+  "forget": "🗑 Удалить данные курьера",
+  "confirm_forget": "Удалить имя и телефон курьера «{name}»? История доставок останется без личных данных, а курьер должен зарегистрироваться заново.",
   "c_busy": "везёт: {n}",
   "c_free": "свободен",
   "c_today": "Сегодня: доставок {d} · заработок {e} ₴ · наличные {cash} ₴",
@@ -446,6 +462,9 @@ const I18N = /*I18N-BEGIN*/{
   "area_unknown": "area to be confirmed",
   "address_unknown": "Ask the cafe for the address",
   "no_address": "no address",
+  "addr_entrance": "Entrance: {value}",
+  "addr_floor": "Floor: {value}",
+  "addr_apartment": "Apartment: {value}",
   "no_free": "No free deliveries right now. A new one will show up in the courier group.",
   "take": "✅ Take the order",
   "go": "🛵 On the way",
@@ -508,6 +527,11 @@ const I18N = /*I18N-BEGIN*/{
   "q_cooking": "Your order is being cooked 👨‍🍳",
   "no_orders": "No active orders.",
   "c_off": "turned off",
+  "c_deleted": "Details deleted",
+  "c_registered": "📝 Signed up {date}",
+  "c_unregistered": "Not signed up: takes no new deliveries",
+  "forget": "🗑 Delete courier data",
+  "confirm_forget": "Delete the name and phone of courier “{name}”? The delivery history stays without personal data, and the courier has to sign up again.",
   "c_busy": "carrying: {n}",
   "c_free": "free",
   "c_today": "Today: deliveries {d} · earned {e} ₴ · cash {cash} ₴",
@@ -728,8 +752,12 @@ function phoneRow(tel) {
       navigator.clipboard.writeText(clean).then(() => toast(t('number_copied')), () => toast(tel));
     }));
 }
+// парадна, поверх і квартира — одним рядком під адресою (їх отримують лише адмін і кур'єр, який забрав)
+const flatText = (parts) => ['entrance', 'floor', 'apartment']
+  .map((key, i) => (parts[i] ? t(`addr_${key}`, { value: parts[i] }) : '')).filter(Boolean).join(' · ');
+const flatLine = (o) => line(o.flat && (() => `🏢 ${flatText(o.flat)}`), 'strong');
 function openMap(o) {
-  const street = o.adr.split(/,\s*(?=кв|під|поверх|домофон)/i)[0];
+  const street = o.adr.split(/,\s*(?=кв|під|парадн|поверх|домофон)/i)[0];
   const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${street}, ${o.city}`)}`;
   if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank', 'noopener');
 }
@@ -766,6 +794,7 @@ function myOrder(o) {
     progress(o),
     HINTS[o.st] ? el('div', { class: 'hint' }, T(HINTS[o.st])) : null,
     el('div', { class: 'address' }, o.adr || T('address_unknown')),
+    flatLine(o),
     line(place(o), 'muted'),
     line(() => t('your_pay', { pay: grn(o.earn) }), 'earn'),
     el('div', { class: 'row' }, o.adr ? button(T('route'), '', () => openMap(o)) : null),
@@ -858,6 +887,7 @@ function adminOrder(o, opened) {
     el('div', { class: 'what' },
       itemsList(o), line(o.c && `💬 ${o.c}`, 'note'),
       o.d ? el('div', { class: 'address' }, o.adr || T('no_address')) : null,
+      o.d ? flatLine(o) : null,
       line(o.d && place(o), 'muted'),
       payLine(o, 'pay'),
       line(o.who && `👤 ${o.who}`),
@@ -871,18 +901,25 @@ const ordersView = () => (D.orders.length
   ? [D.orders.map((o) => adminOrder(o, D.orders.length === 1)), hidden()]
   : [empty('✨', T('no_orders')), hidden()]);
 
+// c.n порожнє — дані кур'єра видалено, лишилась лише заборона доступу
 function courierCard(c) {
+  const name = c.n || T('c_deleted');
+  const asked = () => c.n || t('c_deleted');
   return el('details', { class: 'card' },
     el('summary', { 'data-open': T('open'), 'data-close': T('close') },
-      el('div', { class: 'head' }, el('b', {}, c.n), c.off ? el('span', { class: 'badge s-canceled' }, T('c_off'))
+      el('div', { class: 'head' }, el('b', {}, name), c.off ? el('span', { class: 'badge s-canceled' }, T('c_off'))
         : el('span', { class: 'badge' }, c.a ? T('c_busy', { n: c.a }) : T('c_free'))),
       line(T('c_today', c), 'muted'),
       line(T('c_week', c), 'muted')),
+    c.n ? line(c.reg ? T('c_registered', { date: c.reg }) : T('c_unregistered'), c.reg ? 'muted' : 'warn') : null,
+    c.tel ? phoneRow(c.tel) : null,
     section(T('write'), messageBox('message_courier', [], [['send', (text) => ({ a: 'msg_courier', u: c.id, t: text })]])),
     c.off
       ? button(T('restore_access'), 'primary wide', () => send({ a: 'block', u: c.id, v: false }))
       : button(T('block_access'), 'danger wide', () =>
-        ask(t('confirm_block', { name: c.n }), () => send({ a: 'block', u: c.id, v: true }))));
+        ask(t('confirm_block', { name: asked() }), () => send({ a: 'block', u: c.id, v: true }))),
+    c.n ? button(T('forget'), 'cancel', () =>
+      ask(t('confirm_forget', { name: c.n }), () => send({ a: 'forget', u: c.id }))) : null);
 }
 function couriersView() {
   return [

@@ -350,6 +350,12 @@ input:focus, textarea:focus { border-color: #ff7a45; box-shadow: 0 0 0 4px rgba(
 .invalid { border-color: #ff4d6d !important; box-shadow: 0 0 0 4px rgba(255, 77, 109, .16) !important; animation: shake .4s; }
 .ferr { min-height: 0; margin: 6px 4px 0; font-size: 13px; color: #ff6b86; }
 .ferr:empty { display: none; }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.parts label { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; margin: 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.parts input { padding: 12px; }
+.savebox { display: flex; align-items: center; gap: 10px; margin: 12px 4px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+.savebox input { flex: none; width: 20px; height: 20px; padding: 0; accent-color: #ff7a45; box-shadow: none; }
+.info .icard .zones, .info .icard .cta { margin-top: 10px; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 .seg { --n: 2; --i: 0; position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 4px; border-radius: 19px; background: var(--input); border: 1px solid var(--line); }
