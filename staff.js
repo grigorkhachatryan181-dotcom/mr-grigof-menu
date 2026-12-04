@@ -70,6 +70,7 @@ const I18N = /*I18N-BEGIN*/{
   "pay_cash_from": "💵 Готівка {total}: клієнт дасть {cash}",
   "pay_cash_exact": "💵 Готівка {total}, без здачі",
   "pay_unknown": "уточнить кафе",
+  "promo_line": "🔥 Знижка за акцією −{sum}: {name}",
   "min_one": "{lo} хв",
   "min_range": "{lo}–{hi} хв",
   "eta_at_ready": "⏱ Буде готово приблизно о {time} (час уточнило кафе{note})",
@@ -254,6 +255,7 @@ const I18N = /*I18N-BEGIN*/{
   "pay_cash_from": "💵 Наличные {total}: клиент даст {cash}",
   "pay_cash_exact": "💵 Наличные {total}, без сдачи",
   "pay_unknown": "уточнит кафе",
+  "promo_line": "🔥 Скидка по акции −{sum}: {name}",
   "min_one": "{lo} мин",
   "min_range": "{lo}–{hi} мин",
   "eta_at_ready": "⏱ Будет готово примерно в {time} (время уточнило кафе{note})",
@@ -438,6 +440,7 @@ const I18N = /*I18N-BEGIN*/{
   "pay_cash_from": "💵 Cash {total}: client gives {cash}",
   "pay_cash_exact": "💵 Cash {total}, exact amount",
   "pay_unknown": "the cafe will confirm",
+  "promo_line": "🔥 Special offer −{sum}: {name}",
   "min_one": "{lo} min",
   "min_range": "{lo}–{hi} min",
   "eta_at_ready": "⏱ Ready at about {time} (time set by the cafe{note})",
@@ -737,6 +740,8 @@ function progress(o) {
     class: i < now ? 'past' : i === now ? 'now' : '', 'aria-current': i === now ? 'step' : false,
   }, T(`step_${step}`))));
 }
+// знижка за акцією: [сума, назва] (назва акції, як і страв, лишається українською)
+const promoLine = (o) => line(o.promo && (() => t('promo_line', { sum: `${o.promo[0]} ₴`, name: o.promo[1] })), 'strong');
 function itemsList(o) {
   if (o.cut) return line(T('items_cut'), 'muted');
   if (!o.items || !o.items.length) return null;
@@ -800,7 +805,7 @@ function myOrder(o) {
     el('div', { class: 'row' }, o.adr ? button(T('route'), '', () => openMap(o)) : null),
     phoneRow(o.tel),
     payLine(o, 'pay'), leaveLines(o), timeLine(o),
-    itemsList(o), line(o.c && `💬 ${o.c}`, 'note'),
+    itemsList(o), promoLine(o), line(o.c && `💬 ${o.c}`, 'note'),
     el('div', { class: 'row actions' }, actions),
     el('details', { class: 'sub' }, el('summary', {}, T('write_cafe')),
       messageBox('your_message_cafe', ['q_at_cafe', 'q_late', 'q_no_answer', 'q_no_address'],
@@ -885,7 +890,7 @@ function adminOrder(o, opened) {
       o.t ? el('div', { class: 'when-closed' }, timeLine(o)) : null,
       progress(o)),
     el('div', { class: 'what' },
-      itemsList(o), line(o.c && `💬 ${o.c}`, 'note'),
+      itemsList(o), promoLine(o), line(o.c && `💬 ${o.c}`, 'note'),
       o.d ? el('div', { class: 'address' }, o.adr || T('no_address')) : null,
       o.d ? flatLine(o) : null,
       line(o.d && place(o), 'muted'),

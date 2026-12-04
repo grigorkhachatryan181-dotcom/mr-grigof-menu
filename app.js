@@ -46,7 +46,7 @@ const I18N = /*I18N-BEGIN*/{
   "doc_title": "Mr.Grigof — меню",
   "subtitle": "Піца · Шаурма · Шашлик · Одеса",
   "lang_label": "Мова",
-  "acct_aria": "Мій кабінет і бонуси",
+  "acct_aria": "Мій кабінет",
   "info_title": "Доставка й оплата",
   "search_aria": "Пошук страв",
   "search_ph": "Знайти страву…",
@@ -74,8 +74,6 @@ const I18N = /*I18N-BEGIN*/{
   "open_until": "Приймаємо до {time}",
   "closed_preorder": "Зачинено · можна передзамовити",
   "closed_until": "Зачинено · відкриємося о {time}",
-  "chip_balance": "🎁 {bal} ₴ бонусів",
-  "chip_percent": "🎁 {percent}% бонусами",
   "tab_burgers": "Бургери",
   "tab_salads": "Салати й соуси",
   "dish_forms": "страва,страви,страв",
@@ -112,20 +110,16 @@ const I18N = /*I18N-BEGIN*/{
   "action_stuck": "Не вдалося. Закрийте меню і відкрийте його кнопкою «Меню» внизу чату.",
   "send_error": "Не вдалося відправити. Спробуйте ще раз",
   "preview_action": "Перегляд у браузері: у Telegram бот продовжить у чаті ✅",
-  "rule_earn": "🎁 Повертаємо <b>{percent}%</b> суми страв бонусами, коли замовлення виконано.",
-  "rule_spend": "💸 Бонусами можна оплатити до <b>{max}%</b> вартості страв (1 бонус = 1 ₴).",
   "my_account": "Мій кабінет",
-  "balance_head": "🎁 Бонусний рахунок",
   "hello_name": "Привіт, {name}!",
   "registered": "Ви зареєстровані.",
-  "how_head": "Як це працює",
-  "how_text": "Бонуси нараховуються самі, а баланс тут оновлюється, коли бот пише вам у чаті.",
   "delete_account": "Видалити акаунт",
-  "bonuses": "Бонуси",
-  "program_head": "🎁 Бонусна програма",
+  "account": "Акаунт",
+  "why_head": "👤 Навіщо акаунт",
+  "why_text": "Адресу доставки можна зберегти: вона сама підставлятиметься в замовленнях.",
   "signup_head": "📝 Як зареєструватися",
   "signup_how": "Це займе хвилину: натисніть кнопку, поділіться номером Telegram (одним дотиком), напишіть ім'я, прізвище й пошту та, якщо хочете, адресу доставки.",
-  "signup_consent": "Номер, ім'я, прізвище, пошту та (якщо вкажете) адресу доставки ми зберігаємо для бонусної програми, замовлень і сповіщень про них. Після видалення акаунта вони й бонуси зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.",
+  "signup_consent": "Номер, ім'я, прізвище, пошту та (якщо вкажете) адресу доставки ми зберігаємо для замовлень і сповіщень про них. Після видалення акаунта ці дані зберігаються, щоб відновити їх, коли ви повернетесь; стерти назавжди можна на ваше прохання.",
   "name_head": "Ім'я та прізвище",
   "first_name": "Ім'я",
   "last_name": "Прізвище",
@@ -188,17 +182,11 @@ const I18N = /*I18N-BEGIN*/{
   "payment": "Оплата",
   "change_question": "З якої суми підготувати здачу?",
   "other_sum": "Інша сума, ₴",
-  "bonus_label": "🎁 Бонуси",
   "online_note": "💳 Після замовлення бот надішле рахунок: оплата через Apple Pay / Google Pay.",
   "card_note": "💳 Номер картки й суму до оплати побачите в чаті одразу після замовлення.",
   "no_change": "Без здачі",
   "change_ready": "Підготуємо здачу: <b>{sum}</b>",
   "change_later": "Здачу порахуємо з урахуванням доставки",
-  "keep_bonus": "Не списувати",
-  "use_bonus": "Списати {sum}",
-  "bonus_can_use": "На рахунку <b>{bal} ₴</b>, можна оплатити до {max}% вартості страв. Після виконання замовлення нарахуємо ≈ <b>{earn} ₴</b>.",
-  "bonus_none_yet": "Бонусів на рахунку поки немає. Після виконання замовлення нарахуємо ≈ <b>{earn} ₴</b>.",
-  "bonus_invite": "Зареєструйтесь і отримуйте {percent}% бонусами: з цього замовлення було б ≈ <b>{earn} ₴</b>. <a href=\"#\" data-acct>Зареєструватися</a>",
   "fee_pickup": "без доставки",
   "fee_outside": "не доставляємо",
   "fee_loading": "рахуємо…",
@@ -206,7 +194,6 @@ const I18N = /*I18N-BEGIN*/{
   "fee_operator": "уточнить оператор",
   "fee_no_area": "— оберіть район",
   "food": "Страви",
-  "bonus_sum": "🎁 Бонусами",
   "to_pay": "До сплати",
   "plus_delivery": " + доставка",
   "calculating": "Рахуємо доставку…",
@@ -234,13 +221,37 @@ const I18N = /*I18N-BEGIN*/{
   "load_failed": "Не вдалося завантажити меню",
   "check_net": "Перевірте інтернет і спробуйте ще раз.",
   "reload": "Оновити",
-  "order_sent": "✅ Замовлення №{n} надіслано. Стежте за статусом у чаті"
+  "order_sent": "✅ Замовлення №{n} надіслано. Стежте за статусом у чаті",
+  "tab_promos": "Акції",
+  "promos_title": "Акції",
+  "promos_today": "Сьогодні",
+  "promos_none": "Зараз акцій немає. Загляньте згодом 🙂",
+  "promos_none_today": "Сьогодні акцій немає: дивіться розклад нижче.",
+  "promos_week": "Розклад на тиждень",
+  "promos_rule": "Знижка рахується від ціни страви без добавок і не зменшує доставку. На один розділ діє одна акція, найвигідніша для вас.",
+  "weekdays_full": "Понеділок,Вівторок,Середа,Четвер,П'ятниця,Субота,Неділя",
+  "promo_note_second": "Знижку отримує кожна друга позиція: у парі — дешевша.",
+  "promo_note_percent": "Знижка на кожну позицію.",
+  "promo_open": "До розділу «{name}»",
+  "promo_open_menu": "До меню",
+  "promo_flag": "🔥 Сьогодні: <b>{title}</b>",
+  "promo_discount": "🔥 Знижка за акцією",
+  "promo_second_pizza": "Друга піца −{percent}%",
+  "promo_second_shaurma": "Друга шаурма −{percent}%",
+  "promo_second_shashlik": "Другий шашлик −{percent}%",
+  "promo_second_burgers": "Другий бургер чи хот-дог −{percent}%",
+  "promo_second_khachapuri": "Другий хачапурі −{percent}%",
+  "promo_second_drinks": "Другий напій −{percent}%",
+  "promo_second": "{category}: друга позиція −{percent}%",
+  "promo_second_all": "Друга позиція в меню −{percent}%",
+  "promo_percent": "{category} −{percent}%",
+  "promo_percent_all": "Усе меню −{percent}%"
  },
  "en": {
   "doc_title": "Mr.Grigof — menu",
   "subtitle": "Pizza · Shawarma · Shashlik · Odesa",
   "lang_label": "Language",
-  "acct_aria": "My account and bonuses",
+  "acct_aria": "My account",
   "info_title": "Delivery & payment",
   "search_aria": "Search dishes",
   "search_ph": "Find a dish…",
@@ -268,8 +279,6 @@ const I18N = /*I18N-BEGIN*/{
   "open_until": "Open for orders until {time}",
   "closed_preorder": "Closed · pre-orders welcome",
   "closed_until": "Closed · opens at {time}",
-  "chip_balance": "🎁 {bal} ₴ in bonuses",
-  "chip_percent": "🎁 {percent}% back as bonuses",
   "tab_burgers": "Burgers",
   "tab_salads": "Salads & sauces",
   "dish_forms": "dish,dishes",
@@ -306,20 +315,16 @@ const I18N = /*I18N-BEGIN*/{
   "action_stuck": "That didn't work. Close the app and open it again with the “Menu” button at the bottom of the chat.",
   "send_error": "Couldn't send. Please try again",
   "preview_action": "Browser preview: in Telegram the bot would continue in the chat ✅",
-  "rule_earn": "🎁 We give back <b>{percent}%</b> of the food total as bonuses once an order is completed.",
-  "rule_spend": "💸 Bonuses can pay for up to <b>{max}%</b> of the food price (1 bonus = 1 ₴).",
   "my_account": "My account",
-  "balance_head": "🎁 Bonus balance",
   "hello_name": "Hi, {name}!",
   "registered": "You are signed up.",
-  "how_head": "How it works",
-  "how_text": "Bonuses are added automatically, and the balance here updates when the bot messages you in the chat.",
   "delete_account": "Delete account",
-  "bonuses": "Bonuses",
-  "program_head": "🎁 Bonus program",
+  "account": "Account",
+  "why_head": "👤 Why sign up",
+  "why_text": "You can save your delivery address: it will be filled in for your orders.",
   "signup_head": "📝 How to sign up",
   "signup_how": "It takes a minute: tap the button, share your Telegram number (one tap), then type your first and last name, email and, if you like, your delivery address.",
-  "signup_consent": "We store your number, first and last name, email and, if you give it, your delivery address for the bonus program, your orders and notifications about them. If you delete the account, they and your bonuses are kept so we can restore them when you come back; you can ask us to erase them permanently.",
+  "signup_consent": "We store your number, first and last name, email and, if you give it, your delivery address for your orders and notifications about them. If you delete the account, this data is kept so we can restore it when you come back; you can ask us to erase it permanently.",
   "name_head": "Your name",
   "first_name": "First name",
   "last_name": "Last name",
@@ -382,17 +387,11 @@ const I18N = /*I18N-BEGIN*/{
   "payment": "Payment",
   "change_question": "Which amount should we prepare change for?",
   "other_sum": "Other amount, ₴",
-  "bonus_label": "🎁 Bonuses",
   "online_note": "💳 After you order, the bot will send an invoice: pay with Apple Pay / Google Pay.",
   "card_note": "💳 You will see the card number and the amount to pay in the chat right after ordering.",
   "no_change": "No change needed",
   "change_ready": "We will prepare change: <b>{sum}</b>",
   "change_later": "Change will be calculated including delivery",
-  "keep_bonus": "Don't use",
-  "use_bonus": "Use {sum}",
-  "bonus_can_use": "Your balance is <b>{bal} ₴</b>; bonuses can cover up to {max}% of the food price. After this order is completed you will get ≈ <b>{earn} ₴</b>.",
-  "bonus_none_yet": "You have no bonuses yet. After this order is completed you will get ≈ <b>{earn} ₴</b>.",
-  "bonus_invite": "Sign up and get {percent}% back as bonuses: this order would give ≈ <b>{earn} ₴</b>. <a href=\"#\" data-acct>Sign up</a>",
   "fee_pickup": "no delivery",
   "fee_outside": "we don't deliver",
   "fee_loading": "calculating…",
@@ -400,7 +399,6 @@ const I18N = /*I18N-BEGIN*/{
   "fee_operator": "operator will confirm",
   "fee_no_area": "— choose an area",
   "food": "Food",
-  "bonus_sum": "🎁 Bonuses",
   "to_pay": "To pay",
   "plus_delivery": " + delivery",
   "calculating": "Calculating delivery…",
@@ -428,7 +426,31 @@ const I18N = /*I18N-BEGIN*/{
   "load_failed": "Couldn't load the menu",
   "check_net": "Check your connection and try again.",
   "reload": "Reload",
-  "order_sent": "✅ Order #{n} sent. Follow its status in the chat"
+  "order_sent": "✅ Order #{n} sent. Follow its status in the chat",
+  "tab_promos": "Offers",
+  "promos_title": "Special offers",
+  "promos_today": "Today",
+  "promos_none": "There are no special offers right now. Check back later 🙂",
+  "promos_none_today": "No offers today: see the weekly schedule below.",
+  "promos_week": "Weekly schedule",
+  "promos_rule": "The discount is taken from the dish price without extras and does not reduce delivery. One offer applies to a category: the best one for you.",
+  "weekdays_full": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+  "promo_note_second": "Every second item is discounted: the cheaper one in a pair.",
+  "promo_note_percent": "A discount on every item.",
+  "promo_open": "Go to “{name}”",
+  "promo_open_menu": "To the menu",
+  "promo_flag": "🔥 Today: <b>{title}</b>",
+  "promo_discount": "🔥 Special offer",
+  "promo_second_pizza": "Second pizza −{percent}%",
+  "promo_second_shaurma": "Second shawarma −{percent}%",
+  "promo_second_shashlik": "Second shashlik −{percent}%",
+  "promo_second_burgers": "Second burger or hot dog −{percent}%",
+  "promo_second_khachapuri": "Second khachapuri −{percent}%",
+  "promo_second_drinks": "Second drink −{percent}%",
+  "promo_second": "{category}: second item −{percent}%",
+  "promo_second_all": "Second item on the menu −{percent}%",
+  "promo_percent": "{category} −{percent}%",
+  "promo_percent_all": "Whole menu −{percent}%"
  }
 }/*I18N-END*/;
 
@@ -457,11 +479,52 @@ const PAY = (Q.get('pm') || 'cash').split(',').filter(x => ['cash', 'card', 'onl
 if (!PAY.length) PAY.push('cash');
 const payLabel = p => L(`pay_${p}`);
 
-// Бонуси і акаунт. Параметри кладе бот у ссылку кнопки: це лише підказка для показу, а списання завжди перевіряє бот.
-const BP = Math.max(0, parseInt(Q.get('bp') || '0', 10) || 0);   // % суми страв, який повертаємо бонусами (0 — програми немає)
-const BM = Math.max(0, parseInt(Q.get('bm') || '0', 10) || 0);   // скільки % вартості страв можна оплатити бонусами
-const ACC = { reg: Q.get('reg') === '1', bal: Math.max(0, parseInt(Q.get('bal') || '0', 10) || 0), name: (Q.get('nm') || '').slice(0, 40) };
-const BONUS_ON = BP > 0;
+// Акаунт. Параметри кладе бот у ссылку кнопки: це лише підказка для показу.
+const ACC = { reg: Q.get('reg') === '1', name: (Q.get('nm') || '').slice(0, 40) };
+
+/* ───────── акції: той самий розрахунок, що в bot/promos.py (змінювати разом; суму замовлення рахує бот) ───────── */
+/*PROMO-BEGIN*/
+// параметр pr посилання: «вид.розділ.відсоток.дні» через кому; дні — бітова маска, понеділок = біт 0
+function readPromos(raw) {
+  const kinds = { s: 'second', p: 'percent' };
+  return String(raw || '').split(',').map(part => {
+    const [k, category, percent, days] = part.split('.');
+    return { kind: kinds[k], category, percent: Number(percent), days: Number(days) };
+  }).filter(p => p.kind && p.category && Number.isInteger(p.percent) && p.percent >= 1 && p.percent <= 90
+    && Number.isInteger(p.days) && p.days >= 1 && p.days <= 127);
+}
+const weekdayOf = date => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;   // понеділок = 0
+const worksOn = (p, weekday) => !!((p.days >> weekday) & 1);
+function saving(p, prices) {
+  const list = p.kind === 'second' ? prices.slice().sort((a, b) => b - a).filter((x, i) => i % 2 === 1) : prices;
+  return list.reduce((s, x) => s + Math.floor(x * p.percent / 100), 0);
+}
+function bestPromo(promos, prices) {   // найвигідніша клієнту; за рівної вигоди — перша
+  let found = null;
+  promos.forEach(p => { const amount = saving(p, prices); if (amount > 0 && (!found || amount > found.amount)) found = { amount, promo: p }; });
+  return found;
+}
+// units — [[id страви, ціна порції без добавок, кількість]], categories — розділи меню
+function promoDeal(promos, units, categories, weekday) {
+  const today = promos.filter(p => worksOn(p, weekday));
+  const wanted = new Set(today.map(p => p.category));
+  const groups = new Map(), every = [];
+  units.forEach(([id, price, qty]) => {
+    const homes = categories.filter(c => c.items.includes(id));
+    const home = homes.find(c => wanted.has(c.id)) || homes[0];
+    for (let i = 0; i < qty; i++) {
+      every.push(price);
+      if (home) { if (!groups.has(home.id)) groups.set(home.id, []); groups.get(home.id).push(price); }
+    }
+  });
+  const byCategory = categories.map(c => bestPromo(today.filter(p => p.category === c.id), groups.get(c.id) || [])).filter(Boolean);
+  const whole = bestPromo(today.filter(p => p.category === 'all'), every);
+  const sum = list => list.reduce((s, x) => s + x.amount, 0);
+  const chosen = whole && whole.amount > sum(byCategory) ? [whole] : byCategory;
+  return { amount: sum(chosen), applied: chosen.map(x => x.promo) };
+}
+/*PROMO-END*/
+const PROMOS = readPromos(Q.get('pr'));
 
 // Ім'я, прізвище й збережену адресу бот кладе в частину посилання після «#» (me=…): на сервер сторінки вона не
 // передається. Це лише для показу: все, що клієнт змінює, бот перевіряє сам.
@@ -486,7 +549,7 @@ const S = {
   menu: null,
   words: {},   // переклади меню з menu_en.json
   cart: store.get('cart', {}),
-  form: Object.assign({ type: 'delivery', zone: null, address: '', entrance: '', floor: '', apartment: '', phone: '', comment: '', pay: 'cash', cash: 0, useBonus: false, later: false, day: '', time: '' }, store.get('form', {})),
+  form: Object.assign({ type: 'delivery', zone: null, address: '', entrance: '', floor: '', apartment: '', phone: '', comment: '', pay: 'cash', cash: 0, later: false, day: '', time: '' }, store.get('form', {})),
   sheet: null, step: 'cart', dishId: null, tried: false, shownSum: 0, cat: null,
   opts: { r: [], a: [] },   // зміни складу у відкритій картці страви: r — прибрати, a — додати
   saveAddress: false,   // «зберегти як мою адресу»: лише коли клієнт сам позначив, не запам'ятовується
@@ -495,7 +558,6 @@ const S = {
 // збережена адреса підставляється щоразу; іншу клієнт вводить лише для цього замовлення
 if (SAVED) Object.assign(S.form, SAVED);
 S.form.cash = 0;
-S.form.useBonus = false;   // списання бонусів вмикають щоразу заново, у збереженій формі цього немає
 S.form.later = false; S.form.day = ''; S.form.time = '';   // час передзамовлення теж обирають щоразу заново
 if (!PAY.includes(S.form.pay)) S.form.pay = PAY[0];
 
@@ -645,6 +707,50 @@ function whenState() {
   return { days, open, later, day, time, wrong, range, can: open || days.length > 0 };
 }
 
+/* ── акції на сторінці й у кошику ── */
+// на який день замовлення: обраний день передзамовлення, інакше сьогодні за Києвом
+function orderDate() { const w = whenState(); return w.day ? w.day.date : kyivNow().date; }
+function cartDeal() {
+  const units = Object.entries(S.cart).filter(([k]) => itemOf(k)).map(([k, q]) => { const { id } = parseKey(k); return [id, S.menu.items[id].price, q]; });
+  return promoDeal(PROMOS, units, S.menu.categories, weekdayOf(orderDate()));
+}
+const payFood = () => totals().sum - cartDeal().amount;   // страви вже зі знижкою
+const knownPromos = () => PROMOS.filter(p => p.category === 'all' || S.menu.categories.some(c => c.id === p.category));
+const todayPromos = () => knownPromos().filter(p => worksOn(p, weekdayOf(kyivNow().date)));
+const catName = id => { const c = S.menu.categories.find(x => x.id === id); return c ? splitTitle(mt(c.title)).name : id; };
+function promoTitle(p) {
+  const vars = { percent: p.percent, category: catName(p.category) };
+  if (p.category === 'all') return L(p.kind === 'second' ? 'promo_second_all' : 'promo_percent_all', vars);
+  if (p.kind === 'percent') return L('promo_percent', vars);
+  const own = `promo_second_${p.category}`;
+  return L(own in I18N[LANG] ? own : 'promo_second', vars);
+}
+const dealRow = deal => (deal.amount
+  ? `<div class="sr deal"><span>${L('promo_discount')}<small>${esc(deal.applied.map(promoTitle).join(' · '))}</small></span><b>−${money(deal.amount)}</b></div>` : '');
+// розділ «Акції»: зверху акції на сьогодні, нижче розклад по днях тижня
+function promoSectionHTML() {
+  const known = knownPromos(), today = todayPromos();
+  let body = `<div class="empty">🏷<p>${L('promos_none')}</p></div>`;
+  if (known.length) {
+    const cards = today.map(p => {
+      const all = p.category === 'all';
+      return `<article class="promo"><b>${esc(promoTitle(p))}</b><p>${L(p.kind === 'second' ? 'promo_note_second' : 'promo_note_percent')}</p>
+        <button type="button" class="chip2" data-goto="${esc(all ? S.menu.categories[0].id : p.category)}">${all ? L('promo_open_menu') : esc(L('promo_open', { name: catName(p.category) }))}</button></article>`;
+    }).join('');
+    const now = weekdayOf(kyivNow().date);
+    const week = L('weekdays_full').split(',').map((day, i) => {
+      const list = known.filter(p => worksOn(p, i)).map(p => `<span>${esc(promoTitle(p))}</span>`).join('');
+      return `<div class="pday${i === now ? ' now' : ''}"><b>${day}</b><div>${list || '<span class="none">—</span>'}</div></div>`;
+    }).join('');
+    body = `<div class="lbl">${L('promos_today')}</div>${cards || `<div class="note">${L('promos_none_today')}</div>`}
+      <div class="lbl">${L('promos_week')}</div><div class="week">${week}</div><div class="hint">${L('promos_rule')}</div>`;
+  }
+  return `<section class="sec promos" id="sec-promos" data-cat="promos"><h2><span class="se">🔥</span>${L('promos_title')}</h2>${body}</section>`;
+}
+// помітна плашка в розділі, на який сьогодні є акція
+const flagsHTML = id => todayPromos().filter(p => p.category === id || p.category === 'all')
+  .map(p => `<div class="pflag">${L('promo_flag', { title: esc(promoTitle(p)) })}</div>`).join('');
+
 /* ───────── отрисовка страницы ───────── */
 function qtyHTML(id, size = '') {
   const n = S.cart[id] || 0;
@@ -678,7 +784,6 @@ function renderChips() {
   const state = open ? L('open_until', { time: hh(b) }) : canPreorder() ? L('closed_preorder') : L('closed_until', { time: hh(a) });
   $('#chips').innerHTML =
     `<span class="chip ${open ? 'ok' : 'off'}"><i class="dot"></i>${state}</span>` +
-    (BONUS_ON ? `<button class="chip bonus" data-acct>${ACC.reg ? L('chip_balance', { bal: ACC.bal }) : L('chip_percent', { percent: BP })}</button>` : '') +
     `<span class="chip">🛵 <b>${esc(mt(d.delivery_time))}</b></span>` +
     `<span class="chip">📍 ${esc(street)}</span>`;
 }
@@ -687,15 +792,16 @@ const packCls = url => (/\.zakaz\.ua\/|\.vtexassets\.com\//.test(url || '') ? ' 
 const SHORT_TABS = { burgers: 'tab_burgers', salads: 'tab_salads' };   // короткі підписи кнопок; на сторінці розділу назва повна
 function renderMenu(instant) {
   const m = S.menu;
-  $('#cats').innerHTML = m.categories.map(c => {
+  $('#cats').innerHTML = `<button class="pill${todayPromos().length ? ' hot' : ''}" data-cat="promos"><span class="pe">🔥</span><span class="pt">${L('tab_promos')}</span></button>` + m.categories.map(c => {
     const t = splitTitle(mt(c.title));
     return `<button class="pill" data-cat="${c.id}"><span class="pe">${t.emoji}</span><span class="pt">${esc(SHORT_TABS[c.id] ? L(SHORT_TABS[c.id]) : t.name)}</span></button>`;
   }).join('');
-  $('#menu').innerHTML = m.categories.map(c => {
+  $('#menu').innerHTML = promoSectionHTML() + m.categories.map(c => {
     const t = splitTitle(mt(c.title));
     const ids = c.items.filter(id => m.items[id]);
     return `<section class="sec" id="sec-${c.id}" data-cat="${c.id}">
       <h2><span class="se">${t.emoji}</span>${esc(t.name)}<small>${ids.length} ${dishWord(ids.length)}</small></h2>
+      ${flagsHTML(c.id)}
       <div class="grid">${ids.map(id => cardHTML(m.items[id], t.emoji)).join('')}</div>
     </section>`;
   }).join('');
@@ -783,7 +889,7 @@ function tween(el, from, to) {
   el._raf = requestAnimationFrame(step);
 }
 function updateBar(animate) {
-  const { n, sum } = totals();
+  const { n } = totals(), sum = payFood();
   $('#cartbar').classList.toggle('show', n > 0);
   $('#cbN').textContent = n;
   tween($('#cbSum'), S.shownSum, sum); S.shownSum = sum;
@@ -939,7 +1045,7 @@ function infoHTML() {
   </div>`;
 }
 
-/* кабінет: бонуси і акаунт (реєстрація відбувається в чаті з ботом: лише там Telegram дає номер телефону) */
+/* кабінет і акаунт (реєстрація відбувається в чаті з ботом: лише там Telegram дає номер телефону) */
 function sendAction(action) {
   sendJSON(JSON.stringify({ v: 1, action, lang: LANG }));   // lang — щоб бот відповів тією ж мовою
 }
@@ -1019,21 +1125,16 @@ function deleteAddress() {
   if (window.confirm(text)) remove();
 }
 function acctHTML() {
-  const rules = `<p class="ip">${L('rule_earn', { percent: BP })}</p>
-    <p class="ip">${L('rule_spend', { max: BM })}</p>`;
   if (ACC.reg) {
     return head(L('my_account')) + `<div class="sh-body info">
-      <div class="icard"><div class="ih">${L('balance_head')}</div><b class="bignum">${ACC.bal} ₴</b>
-        <p class="ip">${ACC.name ? L('hello_name', { name: esc(ACC.name) }) : L('registered')}</p></div>
+      <div class="icard"><p class="ip">${ACC.name ? L('hello_name', { name: esc(ACC.name) }) : L('registered')}</p></div>
       ${PROFILE ? cabinetHTML() : ''}
-      <div class="icard"><div class="ih">${L('how_head')}</div>${rules}
-        <p class="ip">${L('how_text')}</p></div>
       <button class="cta" data-close>${L('got_it')}</button>
       <button class="cta ghost" data-acct-delete>${L('delete_account')}</button>
     </div>`;
   }
-  return head(L('bonuses')) + `<div class="sh-body info">
-    <div class="icard"><div class="ih">${L('program_head')}</div>${rules}</div>
+  return head(L('account')) + `<div class="sh-body info">
+    <div class="icard"><div class="ih">${L('why_head')}</div><p class="ip">${L('why_text')}</p></div>
     <div class="icard"><div class="ih">${L('signup_head')}</div>
       <p class="ip">${L('signup_how')}</p>
       <p class="ip"><small>${L('signup_consent')}</small></p></div>
@@ -1055,21 +1156,26 @@ function cartHTML() {
     return `<div class="line" data-id="${key}"><div class="lt${it.photo ? '' : ' ld'}${packCls(it.photo)}">${photo}</div>
       <div class="li"><b>${esc(mt(it.name))}</b>${changed ? `<em class="mods">${esc(cap(changed))}</em>` : ''}<span><i data-ls="${key}">${money(unit * n)}</i> · ${L('each', { sum: money(unit) })}</span></div>${qtyHTML(key, 'sm')}</div>`;
   }).join('');
-  const { sum } = totals();
   const open = isOpen(), can = open || canPreorder();
   const [from, to] = S.menu.delivery.order_hours;
   return head(L('your_cart')) + `<div class="sh-body">
     <div class="lines">${rows}</div>
-    <div class="sumbox"><div class="sr t"><span>${L('total')}</span><span data-sum>${money(sum)}</span></div>
-      <div class="sr"><span>${L('delivery_next_step')}</span></div></div>
+    <div class="sumbox" id="cartSum">${cartSumHTML()}</div>
     ${open ? '' : `<div class="note">${can ? L('closed_can_preorder') : L('closed_keep_cart', { from: hh(from), to: hh(to) })}</div>`}
-    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? L('checkout') : L('preorder')} · <span data-sum>${money(sum)}</span></button>
+    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? L('checkout') : L('preorder')} · <span data-sum>${money(payFood())}</span></button>
   </div>`;
+}
+function cartSumHTML() {
+  const { sum } = totals(), deal = cartDeal();
+  return (deal.amount ? `<div class="sr"><span>${L('food')}</span><b>${money(sum)}</b></div>${dealRow(deal)}` : '') +
+    `<div class="sr t"><span>${L('total')}</span><span data-sum>${money(sum - deal.amount)}</span></div>
+    <div class="sr"><span>${L('delivery_next_step')}</span></div>`;
 }
 function cartChanged(key, next) {
   const row = $(`.line[data-id="${key}"]`);
-  const { n, sum } = totals();
-  $$('[data-sum]').forEach(el => { el.textContent = money(sum); });
+  const { n } = totals();
+  const box = $('#cartSum'); if (box) box.innerHTML = cartSumHTML();
+  $$('[data-sum]').forEach(el => { el.textContent = money(payFood()); });
   if (row) {
     const ls = $(`[data-ls="${key}"]`); if (ls) ls.textContent = money(unitPrice(key) * next);
     if (next === 0) {
@@ -1135,12 +1241,9 @@ function formTotals() {
   let fee = f.type === 'pickup' ? 0 : (zone ? zone.fee : undefined); // undefined — район не выбран, null — цену уточнит оператор
   if (status === 'ok') fee = q.fee;
   const known = fee !== undefined && fee !== null;
-  const total = sub + (known ? fee : 0);
   const later = !!(S.menu.delivery.distance && zone && !known && !operator);   // суми ще немає, але вона буде
-  // бонусами можна оплатити лише частину вартості страв, не більше за баланс, і не при онлайн-оплаті
-  const cap = BONUS_ON && ACC.reg && BM > 0 && f.pay !== 'online' ? Math.min(ACC.bal, Math.floor(sub * BM / 100)) : 0;
-  const bonus = f.useBonus ? cap : 0;
-  return { sub, zone, fee, known, later, operator, quote: q, status, total, cap, bonus, payable: total - bonus };   // payable — скільки клієнт платить грошима
+  const deal = cartDeal();   // знижка за акцією на обраний день; доставку вона не зменшує
+  return { sub, zone, fee, known, later, operator, quote: q, status, deal, payable: sub - deal.amount + (known ? fee : 0) };
 }
 function seg(id, items, active) {
   const i = Math.max(0, items.findIndex(x => x[0] === active));
@@ -1208,11 +1311,6 @@ function formHTML() {
       <div class="hint" id="cashHint"></div><div class="ferr" data-err="cash"></div>
     </div></div>
     <div class="fold" id="foldCard"><div><div class="note" id="cardNote"></div></div></div>
-    <div class="fold" id="foldBonus"><div>
-      <label class="lbl">${L('bonus_label')}</label>
-      <div class="chips2" id="bonusChips"></div>
-      <div class="hint" id="bonusHint"></div>
-    </div></div>
 
     <div class="sumbox" id="sumbox"></div>
     <div class="ferr" data-err="closed"></div>
@@ -1251,23 +1349,6 @@ function syncForm() {
     .concat(chips.map(c => `<button type="button" class="chip2${f.cash === c ? ' on' : ''}" data-cash="${c}">${c} ₴</button>`)).join('');
   const inp = $('#fCash'); if (document.activeElement !== inp) inp.value = custom ? String(f.cash) : '';
   $('#cashHint').innerHTML = f.cash > 0 && t.known && f.cash >= t.payable ? L('change_ready', { sum: money(f.cash - t.payable) }) : (f.cash > 0 && !t.known ? L('change_later') : '');
-  // бонуси: списати, коли вони є; або підказка зареєструватися
-  const showBonus = BONUS_ON && f.pay !== 'online';
-  $('#foldBonus').classList.toggle('closed', !showBonus);
-  if (showBonus) {
-    const earn = Math.floor((t.sub - t.bonus) * BP / 100);
-    if (ACC.reg && t.cap > 0) {
-      $('#bonusChips').innerHTML = `<button type="button" class="chip2${t.bonus === 0 ? ' on' : ''}" data-bonus="0">${L('keep_bonus')}</button>` +
-        `<button type="button" class="chip2${t.bonus > 0 ? ' on' : ''}" data-bonus="1">${L('use_bonus', { sum: money(t.cap) })}</button>`;
-      $('#bonusHint').innerHTML = L('bonus_can_use', { bal: ACC.bal, max: BM, earn });
-    } else if (ACC.reg) {
-      $('#bonusChips').innerHTML = '';
-      $('#bonusHint').innerHTML = L('bonus_none_yet', { earn });
-    } else {
-      $('#bonusChips').innerHTML = '';
-      $('#bonusHint').innerHTML = L('bonus_invite', { percent: BP, earn });
-    }
-  }
   // итоги
   const feeText = f.type === 'pickup' ? L('fee_pickup') : (t.zone ? (t.status === 'outside' ? L('fee_outside') : t.status === 'loading' ? L('fee_loading') : t.later ? L('fee_by_address') : (t.operator || t.fee === null ? L('fee_operator') : money(t.fee))) : L('fee_no_area'));
   const box = $('#dqBox');
@@ -1275,8 +1356,9 @@ function syncForm() {
   const plus = t.known ? '' : L('plus_delivery');
   $('#sumbox').innerHTML = `<div class="sr"><span>${L('food')}</span><b>${money(t.sub)}</b></div>
     <div class="sr"><span>${L('delivery')}</span><b>${feeText}</b></div>
-    ${t.bonus ? `<div class="sr"><span>${L('bonus_sum')}</span><b>−${money(t.bonus)}</b></div>` : ''}
+    ${dealRow(t.deal)}
     <div class="sr t"><span>${L('to_pay')}</span><span>${money(t.payable)}${plus}</span></div>`;
+  updateBar(false);   // інший день передзамовлення — інша знижка
   const btn = $('#submit');
   btn.disabled = !w.can || !totals().n;
   const label = L(t.status === 'loading' ? 'calculating' : t.status === 'error' ? 'next_delivery_price' : 'checkout');
@@ -1326,14 +1408,14 @@ function showErrs(errs) {
   const map = { zone: '#zones', address: '#fAddr', when: '#fTime', phone: '#fPhone', cash: '#fCash' };
   Object.entries(map).forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('invalid', !!errs[k]); });
 }
-function saveForm() { const { cash, useBonus, later, day, time, ...rest } = S.form; store.set('form', rest); }
+function saveForm() { const { cash, later, day, time, ...rest } = S.form; store.set('form', rest); }
 function seenFee() {
   const q = currentQuote();
   if (!q) return undefined;
   return q.status === 'ok' ? q.fee : (q.status === 'unknown' ? 'operator' : undefined);
 }
 function buildPayload() {
-  const f = S.form, phone = normPhone(f.phone), bonus = formTotals().bonus, w = whenState();
+  const f = S.form, phone = normPhone(f.phone), disc = formTotals().deal.amount, w = whenState();
   const part = name => (f.type === 'delivery' && String(f[name] || '').trim()) || undefined;   // порожні не надсилаємо
   return {
     v: 1, mv: S.menu.version || '',
@@ -1349,7 +1431,7 @@ function buildPayload() {
     pay: f.pay, cash: f.pay === 'cash' && f.cash > 0 ? f.cash : null,
     seen: seenFee(),   // яку доставку показав застосунок: бот порівняє зі своєю
     when: w.later && w.time ? `${w.day.date} ${w.time}` : undefined,   // передзамовлення (київський час); бот перевірить
-    bonus: bonus > 0 ? bonus : undefined,   // скільки бонусів списати; бот сам перевірить баланс і правила
+    disc: disc > 0 ? disc : undefined,   // яку знижку показав застосунок: бот рахує свою й порівнює
     lang: LANG,   // мова застосунку: бот відповість нею (приймає лише "uk" чи "en")
   };
 }
@@ -1419,14 +1501,14 @@ function bindGlobal() {
     const part = el.closest('[data-part]'); if (part) { toggleOpt('r', part.dataset.part); return; }
     const extra = el.closest('[data-extra]'); if (extra) { toggleOpt('a', extra.dataset.extra); return; }
     const op = el.closest('[data-open]'); if (op) { openDish(op.dataset.open); return; }
-    const pill = el.closest('.pill');
-    if (pill) { showPage(pill.dataset.cat); toPageStart(); haptic('light'); return; }
+    const pill = el.closest('.pill') || el.closest('[data-goto]');   // кнопка розділу чи «до розділу» під акцією
+    if (pill) { showPage(pill.dataset.cat || pill.dataset.goto); toPageStart(); haptic('light'); return; }
     if (el.closest('[data-close]') || el.id === 'overlay') { closeSheet(); return; }
     if (el.closest('[data-back]')) { goStep('cart', -1); return; }
     if (el.closest('[data-next]')) { goStep('form', 1); return; }
     if (el.closest('#cartbar')) { S.step = 'cart'; openSheet('cart'); haptic('light'); return; }
     if (el.closest('#infoBtn') || el.closest('[data-info]')) { openSheet('info'); haptic('light'); return; }
-    if (el.closest('#acctBtn') || el.closest('[data-acct]')) { e.preventDefault(); openSheet('acct'); haptic('light'); return; }
+    if (el.closest('#acctBtn')) { openSheet('acct'); haptic('light'); return; }
     if (el.closest('[data-acct-register]')) { sendAction('register'); return; }
     if (el.closest('[data-acct-delete]')) { sendAction('delete_account'); return; }
     const cabZone = el.closest('[data-cab-zone]');
@@ -1438,7 +1520,6 @@ function bindGlobal() {
     if (el.closest('[data-save-name]')) { saveName(); return; }
     if (el.closest('[data-save-address]')) { saveCabAddress(); return; }
     if (el.closest('[data-delete-address]')) { deleteAddress(); return; }
-    const bn = el.closest('[data-bonus]'); if (bn) { S.form.useBonus = bn.dataset.bonus === '1'; haptic('light'); syncForm(); return; }
     const ext = el.closest('a[data-ext]'); if (ext) { e.preventDefault(); openLink(ext.href); return; }
     if (el.closest('#searchBtn')) { toggleSearch(); return; }
     if (el.closest('#submit')) { submit(); return; }
@@ -1514,6 +1595,10 @@ function toggleSearch() {
 function filter(raw) {
   const q = raw.trim().toLowerCase(); let any = false;
   $$('.sec').forEach(sec => {
+    if (sec.dataset.cat === 'promos') {   // на сторінці акцій немає страв, тож пошук її ховає
+      sec.hidden = !!q || S.cat !== 'promos'; if (!sec.hidden) any = true;
+      return;
+    }
     let vis = 0;
     $$('.card', sec).forEach(c => {
       const it = S.menu.items[c.dataset.id];
@@ -1581,9 +1666,9 @@ async function init() {
   const first = S.menu.categories[0]; if (first) showPage(first.id);
   updateBar(false);
   if (Q.get('view') === 'cart') { S.step = 'cart'; openSheet('cart'); }
-  $('#acctBtn').hidden = !BONUS_ON;   // кнопка кабінету є лише коли діє бонусна програма
   if (Q.get('view') === 'info') openSheet('info');   // служебный параметр: открыть «Доставка й оплата» (для проверки вида)
-  if (Q.get('view') === 'acct' && BONUS_ON) openSheet('acct');   // и кабінет
+  if (Q.get('view') === 'acct') openSheet('acct');   // и кабінет
+  if (Q.get('view') === 'promos') showPage('promos');   // и розділ «Акції»
   if (justOrdered) setTimeout(() => toast(L('order_sent', { n: justOrdered })), 500);
 }
 init();

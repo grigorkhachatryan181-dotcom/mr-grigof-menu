@@ -121,11 +121,24 @@ h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; line
 .li .mods { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; line-height: 1.35; color: #ff8a4d; }
 .lt .ph-fb { font-size: 26px; }
 
-/* кабинет и бонусы */
-button.chip { font: inherit; cursor: pointer; }
-.chip.bonus { color: var(--text); background: var(--grad-soft); border-color: transparent; font-weight: 700; }
-.bignum { display: block; margin: 2px 0 6px; font-size: 38px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hint a { color: var(--text); font-weight: 700; }
+/* акції: розділ, плашка в категорії, рядок знижки в підсумку */
+.pill.hot { position: relative; border-color: rgba(255, 122, 69, .75); }
+.pill.hot::after { content: ""; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #ff3d54; }
+.pill.hot.on::after { background: #fff; }
+.promo { margin-bottom: 10px; padding: 14px 16px; border-radius: 18px; background: var(--grad-soft); border: 1px solid rgba(255, 122, 69, .55); }
+.promo b { display: block; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.promo p { margin: 6px 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.week { border-radius: 18px; border: 1px solid var(--line); background: var(--card-solid); overflow: hidden; }
+.pday { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+.pday:last-child { border-bottom: 0; }
+.pday.now { background: var(--grad-soft); }
+.pday span { display: block; overflow-wrap: anywhere; }
+.pday .none { color: var(--faint); }
+.pflag { margin: -2px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--grad); color: #fff; font-size: 14.5px; line-height: 1.35; box-shadow: 0 8px 20px rgba(255, 90, 50, .35); }
+.pflag + .pflag { margin-top: -4px; }
+.sr.deal { color: var(--text); }
+.sr.deal small { display: block; font-size: 12.5px; color: var(--muted); }
+.sr.deal b { color: #ff8a4d; white-space: nowrap; }
 
 /* шторка «Доставка й оплата» */
 .info .icard { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
