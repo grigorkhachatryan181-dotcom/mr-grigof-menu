@@ -224,16 +224,15 @@ const I18N = /*I18N-BEGIN*/{
   "order_sent": "✅ Замовлення №{n} надіслано. Стежте за статусом у чаті",
   "tab_promos": "Акції",
   "promos_title": "Акції",
-  "promos_today": "Сьогодні",
-  "promos_none": "Зараз акцій немає. Загляньте згодом 🙂",
-  "promos_none_today": "Сьогодні акцій немає: дивіться розклад нижче.",
-  "promos_week": "Розклад на тиждень",
+  "promos_none": "Сьогодні акцій немає. Загляньте завтра 🙂",
+  "promo_only_today": "Тільки сьогодні, {date}",
+  "promo_from": "від",
+  "promo_for_two": "за 2 шт.",
+  "promo_for_one": "за 1 шт.",
+  "promo_choose": "Обрати",
   "promos_rule": "Знижка рахується від ціни страви без добавок і не зменшує доставку. На один розділ діє одна акція, найвигідніша для вас.",
-  "weekdays_full": "Понеділок,Вівторок,Середа,Четвер,П'ятниця,Субота,Неділя",
   "promo_note_second": "Знижку отримує кожна друга позиція: у парі — дешевша.",
   "promo_note_percent": "Знижка на кожну позицію.",
-  "promo_open": "До розділу «{name}»",
-  "promo_open_menu": "До меню",
   "promo_flag": "🔥 Сьогодні: <b>{title}</b>",
   "promo_discount": "🔥 Знижка за акцією",
   "promo_second_pizza": "Друга піца −{percent}%",
@@ -429,16 +428,15 @@ const I18N = /*I18N-BEGIN*/{
   "order_sent": "✅ Order #{n} sent. Follow its status in the chat",
   "tab_promos": "Offers",
   "promos_title": "Special offers",
-  "promos_today": "Today",
-  "promos_none": "There are no special offers right now. Check back later 🙂",
-  "promos_none_today": "No offers today: see the weekly schedule below.",
-  "promos_week": "Weekly schedule",
+  "promos_none": "No offers today. Check back tomorrow 🙂",
+  "promo_only_today": "Today only, {date}",
+  "promo_from": "from",
+  "promo_for_two": "for 2",
+  "promo_for_one": "for 1",
+  "promo_choose": "Choose",
   "promos_rule": "The discount is taken from the dish price without extras and does not reduce delivery. One offer applies to a category: the best one for you.",
-  "weekdays_full": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
   "promo_note_second": "Every second item is discounted: the cheaper one in a pair.",
   "promo_note_percent": "A discount on every item.",
-  "promo_open": "Go to “{name}”",
-  "promo_open_menu": "To the menu",
   "promo_flag": "🔥 Today: <b>{title}</b>",
   "promo_discount": "🔥 Special offer",
   "promo_second_pizza": "Second pizza −{percent}%",
@@ -727,24 +725,32 @@ function promoTitle(p) {
 }
 const dealRow = deal => (deal.amount
   ? `<div class="sr deal"><span>${L('promo_discount')}<small>${esc(deal.applied.map(promoTitle).join(' · '))}</small></span><b>−${money(deal.amount)}</b></div>` : '');
-// розділ «Акції»: зверху акції на сьогодні, нижче розклад по днях тижня
+// картка акції: фото страв, цінник «від …» (найдешевший набір, що отримує знижку) і сьогоднішня дата
+function promoCardHTML(p) {
+  const all = p.category === 'all';
+  const cats = all ? S.menu.categories : S.menu.categories.filter(c => c.id === p.category);
+  const items = cats.reduce((list, c) => list.concat(c.items.map(id => S.menu.items[id]).filter(Boolean)), []);
+  if (!items.length) return '';
+  const qty = p.kind === 'second' ? 2 : 1;
+  const low = Math.min(...items.map(it => it.price));
+  const full = low * qty, price = full - Math.floor(low * p.percent / 100);
+  const shown = items.filter(it => it.photo).slice(0, qty === 2 ? 2 : 1);
+  const emoji = splitTitle(mt(cats[0].title)).emoji;
+  const pics = shown.length
+    ? shown.map(it => `<span class="pim${packCls(it.photo)}"><img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async"></span>`).join('')
+    : `<span class="pim fb">${emoji.repeat(qty)}</span>`;
+  const date = kyivNow().date.split('-').reverse().join('.');
+  return `<button type="button" class="promo" data-goto="${esc(all ? S.menu.categories[0].id : p.category)}">
+    <span class="pimgs">${pics}<span class="poff">−${p.percent}%</span>
+      <span class="ptag"><small>${L('promo_from')}</small><b>${price}</b><i>₴</i><s>${money(full)}</s><em>${L(qty === 2 ? 'promo_for_two' : 'promo_for_one')}</em></span></span>
+    <span class="pbody"><b>${esc(promoTitle(p))}</b><span>${L(p.kind === 'second' ? 'promo_note_second' : 'promo_note_percent')}</span>
+      <span class="pfoot"><small>${L('promo_only_today', { date })}</small><span class="pgo">${L('promo_choose')}</span></span></span>
+  </button>`;
+}
+// розділ «Акції»: лише те, що діє сьогодні (майбутні акції клієнтам не показуємо)
 function promoSectionHTML() {
-  const known = knownPromos(), today = todayPromos();
-  let body = `<div class="empty">🏷<p>${L('promos_none')}</p></div>`;
-  if (known.length) {
-    const cards = today.map(p => {
-      const all = p.category === 'all';
-      return `<article class="promo"><b>${esc(promoTitle(p))}</b><p>${L(p.kind === 'second' ? 'promo_note_second' : 'promo_note_percent')}</p>
-        <button type="button" class="chip2" data-goto="${esc(all ? S.menu.categories[0].id : p.category)}">${all ? L('promo_open_menu') : esc(L('promo_open', { name: catName(p.category) }))}</button></article>`;
-    }).join('');
-    const now = weekdayOf(kyivNow().date);
-    const week = L('weekdays_full').split(',').map((day, i) => {
-      const list = known.filter(p => worksOn(p, i)).map(p => `<span>${esc(promoTitle(p))}</span>`).join('');
-      return `<div class="pday${i === now ? ' now' : ''}"><b>${day}</b><div>${list || '<span class="none">—</span>'}</div></div>`;
-    }).join('');
-    body = `<div class="lbl">${L('promos_today')}</div>${cards || `<div class="note">${L('promos_none_today')}</div>`}
-      <div class="lbl">${L('promos_week')}</div><div class="week">${week}</div><div class="hint">${L('promos_rule')}</div>`;
-  }
+  const cards = todayPromos().map(promoCardHTML).join('');
+  const body = cards ? `${cards}<div class="hint">${L('promos_rule')}</div>` : `<div class="empty">🏷<p>${L('promos_none')}</p></div>`;
   return `<section class="sec promos" id="sec-promos" data-cat="promos"><h2><span class="se">🔥</span>${L('promos_title')}</h2>${body}</section>`;
 }
 // помітна плашка в розділі, на який сьогодні є акція
