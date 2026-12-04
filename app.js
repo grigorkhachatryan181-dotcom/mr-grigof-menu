@@ -493,6 +493,7 @@ function readPromos(raw) {
 }
 const weekdayOf = date => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;   // понеділок = 0
 const worksOn = (p, weekday) => !!((p.days >> weekday) & 1);
+const roundPrice = v => Math.floor((v + 5) / 10) * 10;   // сума зі знижкою — кругла: до 10 ₴, половина вгору
 function saving(p, prices) {
   const list = p.kind === 'second' ? prices.slice().sort((a, b) => b - a).filter((x, i) => i % 2 === 1) : prices;
   return list.reduce((s, x) => s + Math.floor(x * p.percent / 100), 0);
@@ -519,7 +520,9 @@ function promoDeal(promos, units, categories, weekday) {
   const whole = bestPromo(today.filter(p => p.category === 'all'), every);
   const sum = list => list.reduce((s, x) => s + x.amount, 0);
   const chosen = whole && whole.amount > sum(byCategory) ? [whole] : byCategory;
-  return { amount: sum(chosen), applied: chosen.map(x => x.promo) };
+  const full = every.reduce((s, x) => s + x, 0);
+  const amount = chosen.length ? full - roundPrice(full - sum(chosen)) : 0;
+  return amount > 0 ? { amount, applied: chosen.map(x => x.promo) } : { amount: 0, applied: [] };
 }
 /*PROMO-END*/
 const PROMOS = readPromos(Q.get('pr'));
@@ -733,7 +736,7 @@ function promoCardHTML(p) {
   if (!items.length) return '';
   const qty = p.kind === 'second' ? 2 : 1;
   const low = Math.min(...items.map(it => it.price));
-  const full = low * qty, price = full - Math.floor(low * p.percent / 100);
+  const full = low * qty, price = Math.min(full, roundPrice(full - Math.floor(low * p.percent / 100)));
   const shown = items.filter(it => it.photo).slice(0, qty === 2 ? 2 : 1);
   const emoji = splitTitle(mt(cats[0].title)).emoji;
   const pics = shown.length
