@@ -240,7 +240,8 @@
    "items": [
     "p22",
     "p23",
-    "p51"
+    "p51",
+    "p90"
    ]
   },
   {
@@ -1673,6 +1674,12 @@
    "price": 210,
    "description": "Порція 250 г",
    "photo": "https://images.unsplash.com/photo-1669283714145-f97867f6c238?w=700&h=525&fit=crop&fm=jpg&q=75"
+  },
+  "p90": {
+   "id": "p90",
+   "name": "Аджика",
+   "price": 30,
+   "description": "Гострий соус, 50 г"
   }
  },
  "ingredients": {
@@ -1833,5 +1840,5 @@
    "greens"
   ]
  },
- "version": "32cec2cc"
+ "version": "05139ab0"
 }
