@@ -132,3 +132,18 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus
   background: #3a2419; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .2s;
 }
 #toast.show { opacity: 1; }
+
+/* ───────── «Чорний преміум» (як сайт, бета 3) ───────── */
+:root { --grad: linear-gradient(135deg, #e3c07a 0%, #c9a45c 50%, #a77d35 100%); }
+[data-theme="dark"], [data-theme="light"] {
+  color-scheme: dark; --bg: #0d0d0e; --bg2: #141312; --text: #f3eee6; --muted: rgba(243,238,230,.66);
+  --card: #171615; --line: rgba(255,255,255,.1); --input: rgba(255,255,255,.06);
+  --warn: #e3c07a; --danger: #ff6b7d; --ok: #7fe0a0;
+}
+header h1 { font-family: Georgia, "Times New Roman", serif; letter-spacing: .3px; }
+#langs button[aria-pressed="true"], nav button[aria-selected="true"] { color: #1a1307; }
+.order.s-new { border-color: #c9a45c; box-shadow: 0 0 0 1px rgba(201,164,92,.35); }
+.steps li.now { border-top-color: #c9a45c; }
+.hint { border-color: #c9a45c; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline-color: #c9a45c; }
+.check input { accent-color: #c9a45c; }

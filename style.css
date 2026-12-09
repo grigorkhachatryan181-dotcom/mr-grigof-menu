@@ -444,3 +444,21 @@ input:focus, textarea:focus { border-color: #ff7a45; box-shadow: 0 0 0 4px rgba(
   .embers { display: none; }
   .card { opacity: 1; transform: none; }
 }
+
+/* ───────── «Чорний преміум» (як сайт, бета 3): графіт і золото ───────── */
+:root { --r: 16px; --grad: linear-gradient(135deg, #e3c07a 0%, #c9a45c 50%, #a77d35 100%); --grad-soft: linear-gradient(135deg, rgba(201,164,92,.22), rgba(201,164,92,.1)); --serif: Georgia, "Times New Roman", serif; }
+[data-theme="dark"], [data-theme="light"] {
+  color-scheme: dark; --bg: #0d0d0e; --bg2: #141312; --text: #f3eee6; --muted: rgba(243,238,230,.66); --faint: rgba(243,238,230,.4);
+  --card: rgba(255,255,255,.04); --card-solid: #171615; --line: rgba(255,255,255,.1); --glass: rgba(13,13,14,.88); --sheet: #141312; --input: rgba(255,255,255,.06);
+  --shadow: 0 10px 30px rgba(0,0,0,.45); --b1: #3a2d18; --b2: #241c10; --b3: #3a2d18; --blob-o: .28;
+}
+.embers, .bg::after { display: none; }
+.blob { animation: none !important; }
+.flame { display: none !important; }
+.brand h1 { font-family: var(--serif); letter-spacing: .3px; }
+h1, h2, h3 { font-family: var(--serif); }
+.icon-btn.on, .lang button[aria-pressed="true"], .pgo, .pflag, .pill.on, .qty, .cartbar, .cta, .chip2.on, .pill.on .pt { color: #1a1307; }
+.pill.on, .qty, .pflag { box-shadow: 0 6px 16px rgba(201,164,92,.28); }
+.cartbar, .cta { box-shadow: 0 12px 28px rgba(201,164,92,.3); }
+.cb-ico b { color: #a77d35; }
+.poff { background: #c9a45c; color: #1a1307; }
