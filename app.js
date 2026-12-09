@@ -541,7 +541,7 @@ function promoDeal(promos, units, categories, weekday, date) {
   return amount > 0 ? { amount, applied: chosen.map(x => x.promo).concat([...fixedUsed.values()]) } : { amount: 0, applied: [] };
 }
 /*PROMO-END*/
-const PROMOS = readPromos(Q.get('pr'));
+let PROMOS = readPromos(Q.get('pr'));   // з посилання кнопки бота; кнопки без pr — акції з розкладу, вшитого в menu.json
 
 // Ім'я, прізвище й збережену адресу бот кладе в частину посилання після «#» (me=…): на сервер сторінки вона не
 // передається. Це лише для показу: все, що клієнт змінює, бот перевіряє сам.
@@ -1698,6 +1698,7 @@ async function init() {
   try {
     const [menu, words] = await Promise.all([loadMenu(), loadWords()]);
     S.menu = menu; S.words = words;
+    if (!Q.has('pr') && menu.promos) PROMOS = readPromos(menu.promos);   // стара кнопка без акцій: показуємо розклад
   } catch (e) {
     S.failed = true;
     showLoadError();
