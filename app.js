@@ -246,7 +246,8 @@ const I18N = /*I18N-BEGIN*/{
   "promo_second_all": "Друга позиція в меню −{percent}%",
   "promo_percent": "{category} −{percent}%",
   "promo_fixed": "{name} — {price} ₴",
-  "promo_note_fixed": "Особлива ціна на цю страву. Інші акції на неї не додаються.",
+  "promo_note_fixed": "Лише ця страва за акційною ціною. На інші страви акція не діє.",
+  "promo_fixed_card": "Сьогодні {name}: {price} ₴ замість {old} ₴",
   "promo_percent_all": "Усе меню −{percent}%"
  },
  "en": {
@@ -453,7 +454,8 @@ const I18N = /*I18N-BEGIN*/{
   "promo_second_all": "Second item on the menu −{percent}%",
   "promo_percent": "{category} −{percent}%",
   "promo_fixed": "{name} — {price} ₴",
-  "promo_note_fixed": "Special price for this dish. Other offers do not stack with it.",
+  "promo_note_fixed": "Only this dish at the special price. The offer does not apply to other dishes.",
+  "promo_fixed_card": "Today {name}: {price} ₴ instead of {old} ₴",
   "promo_percent_all": "Whole menu −{percent}%"
  }
 }/*I18N-END*/;
@@ -755,7 +757,7 @@ function fixedCardHTML(p) {
   return `<button type="button" class="promo" data-goto="${esc(home ? home.id : S.menu.categories[0].id)}">
     <span class="pimgs">${pic}<span class="poff">−${off}%</span>
       <span class="ptag"><b>${p.percent}</b><i>₴</i><s>${money(it.price)}</s><em>${L('promo_for_one')}</em></span></span>
-    <span class="pbody"><b>${esc(mt(it.name))}</b><span>${L('promo_note_fixed')}</span>
+    <span class="pbody"><b>${esc(L('promo_fixed_card', { name: mt(it.name), price: p.percent, old: it.price }))}</b><span>${L('promo_note_fixed')}</span>
       <span class="pfoot"><small>${L('promo_only_today', { date })}</small><span class="pgo">${L('promo_choose')}</span></span></span>
   </button>`;
 }
