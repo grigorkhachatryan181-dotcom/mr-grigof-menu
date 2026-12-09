@@ -1437,7 +1437,7 @@
   "p63": {
    "id": "p63",
    "name": "Імеретинське хачапурі 30 см",
-   "price": 220,
+   "price": 240,
    "description": "Хачапурі з дріжджового тіста з сирною начинкою",
    "photo": "https://static.tildacdn.one/tild3237-3032-4439-b862-623532623038/_.jpg",
    "base": [
@@ -1821,5 +1821,5 @@
    "greens"
   ]
  },
- "version": "df6a5490"
+ "version": "2705adbc"
 }
