@@ -1680,7 +1680,7 @@
    "name": "Аджика",
    "price": 30,
    "description": "Гострий соус, 50 г",
-   "photo": "https://images.unsplash.com/photo-1692302756206-3dd7506cb8f0?w=700&h=525&fit=crop&fm=jpg&q=75"
+   "photo": "https://images.unsplash.com/photo-1779939855596-8506096e2ebe?w=700&h=700&fit=crop&fm=jpg&q=80"
   }
  },
  "ingredients": {
@@ -1841,6 +1841,6 @@
    "greens"
   ]
  },
- "version": "38e99f3f",
+ "version": "0c7db681",
  "promos": "s.pizza.50.127,p.shashlik.15.4,s.drinks.50.112,f.p24.150.127.20261210"
 }
