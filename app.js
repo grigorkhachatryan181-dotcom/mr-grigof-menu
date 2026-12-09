@@ -245,6 +245,8 @@ const I18N = /*I18N-BEGIN*/{
   "promo_second": "{category}: друга позиція −{percent}%",
   "promo_second_all": "Друга позиція в меню −{percent}%",
   "promo_percent": "{category} −{percent}%",
+  "promo_fixed": "{name} — {price} ₴",
+  "promo_note_fixed": "Особлива ціна на цю страву. Інші акції на неї не додаються.",
   "promo_percent_all": "Усе меню −{percent}%"
  },
  "en": {
@@ -450,6 +452,8 @@ const I18N = /*I18N-BEGIN*/{
   "promo_second": "{category}: second item −{percent}%",
   "promo_second_all": "Second item on the menu −{percent}%",
   "promo_percent": "{category} −{percent}%",
+  "promo_fixed": "{name} — {price} ₴",
+  "promo_note_fixed": "Special price for this dish. Other offers do not stack with it.",
   "promo_percent_all": "Whole menu −{percent}%"
  }
 }/*I18N-END*/;
@@ -486,15 +490,17 @@ const ACC = { reg: Q.get('reg') === '1', name: (Q.get('nm') || '').slice(0, 40) 
 /*PROMO-BEGIN*/
 // параметр pr посилання: «вид.розділ.відсоток.дні» через кому; дні — бітова маска, понеділок = біт 0
 function readPromos(raw) {
-  const kinds = { s: 'second', p: 'percent' };
+  const kinds = { s: 'second', p: 'percent', f: 'fixed' };
   return String(raw || '').split(',').map(part => {
-    const [k, category, percent, days] = part.split('.');
-    return { kind: kinds[k], category, percent: Number(percent), days: Number(days) };
-  }).filter(p => p.kind && p.category && Number.isInteger(p.percent) && p.percent >= 1 && p.percent <= 90
+    const [k, category, percent, days, d8] = part.split('.');
+    const date = /^\d{8}$/.test(d8 || '') ? `${d8.slice(0, 4)}-${d8.slice(4, 6)}-${d8.slice(6)}` : '';
+    return { kind: kinds[k], category, percent: Number(percent), days: Number(days), date };
+  }).filter(p => p.kind && p.category && Number.isInteger(p.percent) && p.percent >= 1
+    && p.percent <= (p.kind === 'fixed' ? 5000 : 90) && (p.kind !== 'fixed' || p.date)
     && Number.isInteger(p.days) && p.days >= 1 && p.days <= 127);
 }
 const weekdayOf = date => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;   // понеділок = 0
-const worksOn = (p, weekday) => !!((p.days >> weekday) & 1);
+const worksOn = (p, weekday, date) => !!((p.days >> weekday) & 1) && (!p.date || p.date === date);   // акція «на дату» — лише в цей день
 const roundPrice = v => Math.floor((v + 5) / 10) * 10;   // сума зі знижкою — кругла: до 10 ₴, половина вгору
 function saving(p, prices) {
   const list = p.kind === 'second' ? prices.slice().sort((a, b) => b - a).filter((x, i) => i % 2 === 1) : prices;
@@ -506,11 +512,18 @@ function bestPromo(promos, prices) {   // найвигідніша клієнт�
   return found;
 }
 // units — [[id страви, ціна порції без добавок, кількість]], categories — розділи меню
-function promoDeal(promos, units, categories, weekday) {
-  const today = promos.filter(p => worksOn(p, weekday));
+function promoDeal(promos, units, categories, weekday, date) {
+  const active = promos.filter(p => worksOn(p, weekday, date));
+  const fixedPrice = new Map();   // страва з «фіксованою ціною» отримує лише її, інші акції на неї не діють
+  active.filter(p => p.kind === 'fixed').forEach(p => { if (!fixedPrice.has(p.category) || p.percent < fixedPrice.get(p.category).percent) fixedPrice.set(p.category, p); });
+  const today = active.filter(p => p.kind !== 'fixed');
   const wanted = new Set(today.map(p => p.category));
-  const groups = new Map(), every = [];
+  const groups = new Map(), every = [], fixedUsed = new Map();
+  let full = 0, fixedSaved = 0;
   units.forEach(([id, price, qty]) => {
+    full += price * qty;
+    const cheap = fixedPrice.get(id);
+    if (cheap && cheap.percent < price) { fixedSaved += (price - cheap.percent) * qty; fixedUsed.set(id, cheap); return; }
     const homes = categories.filter(c => c.items.includes(id));
     const home = homes.find(c => wanted.has(c.id)) || homes[0];
     for (let i = 0; i < qty; i++) {
@@ -522,9 +535,8 @@ function promoDeal(promos, units, categories, weekday) {
   const whole = bestPromo(today.filter(p => p.category === 'all'), every);
   const sum = list => list.reduce((s, x) => s + x.amount, 0);
   const chosen = whole && whole.amount > sum(byCategory) ? [whole] : byCategory;
-  const full = every.reduce((s, x) => s + x, 0);
-  const amount = chosen.length ? full - roundPrice(full - sum(chosen)) : 0;
-  return amount > 0 ? { amount, applied: chosen.map(x => x.promo) } : { amount: 0, applied: [] };
+  const amount = chosen.length || fixedSaved ? full - roundPrice(full - sum(chosen) - fixedSaved) : 0;
+  return amount > 0 ? { amount, applied: chosen.map(x => x.promo).concat([...fixedUsed.values()]) } : { amount: 0, applied: [] };
 }
 /*PROMO-END*/
 const PROMOS = readPromos(Q.get('pr'));
@@ -715,13 +727,14 @@ function whenState() {
 function orderDate() { const w = whenState(); return w.day ? w.day.date : kyivNow().date; }
 function cartDeal() {
   const units = Object.entries(S.cart).filter(([k]) => itemOf(k)).map(([k, q]) => { const { id } = parseKey(k); return [id, S.menu.items[id].price, q]; });
-  return promoDeal(PROMOS, units, S.menu.categories, weekdayOf(orderDate()));
+  return promoDeal(PROMOS, units, S.menu.categories, weekdayOf(orderDate()), orderDate());
 }
 const payFood = () => totals().sum - cartDeal().amount;   // страви вже зі знижкою
-const knownPromos = () => PROMOS.filter(p => p.category === 'all' || S.menu.categories.some(c => c.id === p.category));
-const todayPromos = () => knownPromos().filter(p => worksOn(p, weekdayOf(kyivNow().date)));
+const knownPromos = () => PROMOS.filter(p => (p.kind === 'fixed' ? !!S.menu.items[p.category] : p.category === 'all' || S.menu.categories.some(c => c.id === p.category)));
+const todayPromos = () => knownPromos().filter(p => worksOn(p, weekdayOf(kyivNow().date), kyivNow().date));
 const catName = id => { const c = S.menu.categories.find(x => x.id === id); return c ? splitTitle(mt(c.title)).name : id; };
 function promoTitle(p) {
+  if (p.kind === 'fixed') { const it = S.menu.items[p.category]; return L('promo_fixed', { name: it ? mt(it.name) : p.category, price: p.percent }); }
   const vars = { percent: p.percent, category: catName(p.category) };
   if (p.category === 'all') return L(p.kind === 'second' ? 'promo_second_all' : 'promo_percent_all', vars);
   if (p.kind === 'percent') return L('promo_percent', vars);
@@ -731,7 +744,23 @@ function promoTitle(p) {
 const dealRow = deal => (deal.amount
   ? `<div class="sr deal"><span>${L('promo_discount')}<small>${esc(deal.applied.map(promoTitle).join(' · '))}</small></span><b>−${money(deal.amount)}</b></div>` : '');
 // картка акції: фото страв, цінник «від …» (найдешевший набір, що отримує знижку) і сьогоднішня дата
+function fixedCardHTML(p) {
+  const it = S.menu.items[p.category];
+  if (!it) return '';
+  const home = S.menu.categories.find(c => c.items.includes(it.id));
+  const off = Math.max(1, Math.round((1 - p.percent / it.price) * 100));
+  const pic = it.photo ? `<span class="pim${packCls(it.photo)}"><img src="${esc(it.photo)}" alt="" loading="lazy" decoding="async"></span>`
+    : `<span class="pim fb">${home ? splitTitle(mt(home.title)).emoji : '🔥'}</span>`;
+  const date = kyivNow().date.split('-').reverse().join('.');
+  return `<button type="button" class="promo" data-goto="${esc(home ? home.id : S.menu.categories[0].id)}">
+    <span class="pimgs">${pic}<span class="poff">−${off}%</span>
+      <span class="ptag"><b>${p.percent}</b><i>₴</i><s>${money(it.price)}</s><em>${L('promo_for_one')}</em></span></span>
+    <span class="pbody"><b>${esc(mt(it.name))}</b><span>${L('promo_note_fixed')}</span>
+      <span class="pfoot"><small>${L('promo_only_today', { date })}</small><span class="pgo">${L('promo_choose')}</span></span></span>
+  </button>`;
+}
 function promoCardHTML(p) {
+  if (p.kind === 'fixed') return fixedCardHTML(p);
   const all = p.category === 'all';
   const cats = all ? S.menu.categories : S.menu.categories.filter(c => c.id === p.category);
   const items = cats.reduce((list, c) => list.concat(c.items.map(id => S.menu.items[id]).filter(Boolean)), []);

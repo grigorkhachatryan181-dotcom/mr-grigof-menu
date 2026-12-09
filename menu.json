@@ -639,7 +639,7 @@
   "p24": {
    "id": "p24",
    "name": "Шаурма з куркою",
-   "price": 150,
+   "price": 210,
    "description": "Лаваш, куряче філе, картопля, капуста, морква, солоні огірки, фірмовий соус",
    "photo": "https://static.tildacdn.one/tild3831-3637-4831-b633-303233393861/2.jpg",
    "base": [
@@ -1679,7 +1679,8 @@
    "id": "p90",
    "name": "Аджика",
    "price": 30,
-   "description": "Гострий соус, 50 г"
+   "description": "Гострий соус, 50 г",
+   "photo": "https://images.unsplash.com/photo-1692302756206-3dd7506cb8f0?w=700&h=525&fit=crop&fm=jpg&q=75"
   }
  },
  "ingredients": {
@@ -1840,5 +1841,5 @@
    "greens"
   ]
  },
- "version": "0605bb20"
+ "version": "38e99f3f"
 }
