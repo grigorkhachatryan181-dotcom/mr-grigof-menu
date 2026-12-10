@@ -253,6 +253,7 @@
     "p88",
     "p65",
     "p66",
+    "p91",
     "p89"
    ]
   }
@@ -1681,6 +1682,13 @@
    "price": 30,
    "description": "Гострий соус, 50 г",
    "photo": "https://grigorkhachatryan181-dotcom.github.io/mr-grigof-menu/img/adzhika.jpg"
+  },
+  "p91": {
+   "id": "p91",
+   "name": "Айран 0,5 л",
+   "price": 60,
+   "description": "0,5 літра",
+   "photo": "https://static.tildacdn.com/tild6566-3736-4632-b366-383830653430/photo.jpg"
   }
  },
  "ingredients": {
@@ -1841,6 +1849,6 @@
    "greens"
   ]
  },
- "version": "b883eabb",
+ "version": "e3b09b38",
  "promos": "s.pizza.50.127,p.shashlik.15.4,s.drinks.50.112,f.p24.150.127.20261210"
 }
