@@ -702,7 +702,8 @@ function preSlots() {
   const r = S.menu.delivery.preorder;
   if (!r) return [];
   const [a, b] = S.menu.delivery.order_hours, now = kyivNow(), days = [];
-  const first = a * 60 + (b - a < 24 ? r.lead_min : 0), last = Math.min(b * 60, 24 * 60 - 1);
+  const from0 = S.form.type === 'delivery' ? toMin(S.menu.delivery.delivery_from) : -1;   // доставка починається пізніше
+  const first = Math.max(a * 60, from0), last = Math.min(b * 60, 24 * 60 - 1);
   for (let plus = 0; plus <= r.days_ahead; plus++) {
     const from = Math.max(first, now.min + r.lead_min - plus * 1440);   // найраніший час цього дня
     const date = dayAt(now.date, plus).toISOString().slice(0, 10);

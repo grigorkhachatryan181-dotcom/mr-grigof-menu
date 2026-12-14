@@ -10,10 +10,11 @@
  },
  "delivery": {
   "order_hours": [
-   0,
-   24
+   10,
+   21
   ],
-  "delivery_hours": "щодня цілодобово",
+  "delivery_hours": "щодня 10:30–21:00",
+  "delivery_from": "10:30",
   "delivery_time": "1 година ± 15 хв",
   "preorder": {
    "days_ahead": 7,
@@ -1761,6 +1762,7 @@
   "cheese_filling": "сирна начинка"
  },
  "extra_prices": {
+  "hot_sauce": 20,
   "default": 30,
   "cheese": 20,
   "potato": 15,
@@ -1812,7 +1814,6 @@
    "pineapple",
    "olives",
    "pepper",
-   "greens",
    "hot_sauce",
    "firm"
   ],
@@ -1845,10 +1846,9 @@
   "shashlik": [
    "lavash",
    "sauce",
-   "onion",
-   "greens"
+   "onion"
   ]
  },
- "version": "e3b09b38",
+ "version": "99827ef7",
  "promos": "s.pizza.50.127,p.shashlik.15.4,s.drinks.50.112,f.p24.150.127.20261210"
 }
