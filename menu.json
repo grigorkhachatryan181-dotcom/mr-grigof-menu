@@ -15,6 +15,7 @@
   ],
   "delivery_hours": "щодня 10:30–21:00",
   "delivery_from": "10:30",
+  "preorder_when_closed": false,
   "delivery_time": "1 година ± 15 хв",
   "preorder": {
    "days_ahead": 7,
@@ -1849,6 +1850,6 @@
    "onion"
   ]
  },
- "version": "99827ef7",
+ "version": "586de72b",
  "promos": "s.pizza.50.127,p.shashlik.15.4,s.drinks.50.112,f.p24.150.127.20261210"
 }

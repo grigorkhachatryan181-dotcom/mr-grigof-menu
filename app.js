@@ -73,7 +73,7 @@ const I18N = /*I18N-BEGIN*/{
   "details_aria": "{name} — докладніше",
   "open_until": "Приймаємо до {time}",
   "closed_preorder": "Зачинено · можна передзамовити",
-  "closed_until": "Зачинено · відкриємося о {time}",
+  "closed_until": "Не працюємо · відкриємося о {time}",
   "tab_burgers": "Бургери",
   "tab_salads": "Салати",
   "dish_forms": "страва,страви,страв",
@@ -145,7 +145,7 @@ const I18N = /*I18N-BEGIN*/{
   "total": "Разом",
   "delivery_next_step": "Доставку врахуємо на наступному кроці",
   "closed_can_preorder": "🌙 Зараз зачинено, але можна оформити передзамовлення на зручний час.",
-  "closed_keep_cart": "🌙 Зараз зачинено. Кошик збережемо — оформити замовлення можна щодня {from}–{to}.",
+  "closed_keep_cart": "🌙 Зараз не працюємо. Кошик збережемо — оформити замовлення можна щодня {from}–{to}.",
   "checkout": "Оформити замовлення",
   "preorder": "Передзамовити",
   "tariff": "{base} + {perKm} за кожен км",
@@ -198,7 +198,7 @@ const I18N = /*I18N-BEGIN*/{
   "plus_delivery": " + доставка",
   "calculating": "Рахуємо доставку…",
   "next_delivery_price": "Далі: ціна доставки",
-  "closed_now": "Зараз зачинено",
+  "closed_now": "Зараз не працюємо",
   "when_chosen": "Замовлення на <b>{day} о {time}</b> (за київським часом).",
   "when_wrong": "⚠️ На цей час не встигнемо або ми зачинені. Можна <b>{range}</b>.",
   "when_pick": "Поставте будь-який зручний час <b>{range}</b>.",
@@ -541,7 +541,7 @@ function promoDeal(promos, units, categories, weekday, date) {
   return amount > 0 ? { amount, applied: chosen.map(x => x.promo).concat([...fixedUsed.values()]) } : { amount: 0, applied: [] };
 }
 /*PROMO-END*/
-let PROMOS = readPromos(Q.get('pr'));   // з посилання кнопки бота; кнопки без pr — акції з розкладу, вшитого в menu.json
+let PROMOS = readPromos(Q.get('pd'));   // з посилання кнопки бота; menu.json
 
 // Ім'я, прізвище й збережену адресу бот кладе в частину посилання після «#» (me=…): на сервер сторінки вона не
 // передається. Це лише для показу: все, що клієнт змінює, бот перевіряє сам.
@@ -667,8 +667,8 @@ function kyivHour() {
   catch (e) { return new Date().getHours(); }
 }
 function isOpen() {
-  if (Q.get('open') === '1') return true;   // служебные параметры для проверки вида в браузере
-  if (Q.get('open') === '0') return false;
+  if (Q.get('anytime') === '1') return true;   // бот не перевіряє години (ENFORCE_HOURS=0) або перевірка вигляду
+  if (Q.get('anytime') === '0') return false;
   const [a, b] = S.menu.delivery.order_hours; const h = kyivHour();
   return h >= a && h < b;
 }
@@ -700,7 +700,7 @@ const clock = min => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
 function preSlots() {
   const r = S.menu.delivery.preorder;
-  if (!r) return [];
+  if (!r || (!isOpen() && !S.menu.delivery.preorder_when_closed)) return [];   // зачинено — нічого не замовити
   const [a, b] = S.menu.delivery.order_hours, now = kyivNow(), days = [];
   const from0 = S.form.type === 'delivery' ? toMin(S.menu.delivery.delivery_from) : -1;   // доставка починається пізніше
   const first = Math.max(a * 60, from0), last = Math.min(b * 60, 24 * 60 - 1);
@@ -933,7 +933,11 @@ function tween(el, from, to) {
 }
 function updateBar(animate) {
   const { n } = totals(), sum = payFood();
-  $('#cartbar').classList.toggle('show', n > 0);
+  const off = !isOpen() && !canPreorder();   // зачинено: кнопка сіра й каже про це одразу
+  $('#cartbar').classList.toggle('off', off);
+  $('#cartbar').classList.toggle('show', n > 0 || off);   // зачинено — сіру кнопку видно одразу
+  $('#cartbar .cb-sum').hidden = off && !n;
+  $('#cartbar .cb-t').textContent = L(off ? 'closed_now' : 'cart_bar');
   $('#cbN').textContent = n;
   tween($('#cbSum'), S.shownSum, sum); S.shownSum = sum;
   if (animate && !reduce) { const ico = $('#cbIco'); ico.classList.remove('bump'); void ico.offsetWidth; ico.classList.add('bump'); }
@@ -1205,7 +1209,7 @@ function cartHTML() {
     <div class="lines">${rows}</div>
     <div class="sumbox" id="cartSum">${cartSumHTML()}</div>
     ${open ? '' : `<div class="note">${can ? L('closed_can_preorder') : L('closed_keep_cart', { from: hh(from), to: hh(to) })}</div>`}
-    <button class="cta" data-next ${can ? '' : 'disabled'}>${open || !can ? L('checkout') : L('preorder')} · <span data-sum>${money(payFood())}</span></button>
+    <button class="cta" data-next ${can ? '' : 'disabled'}>${can ? (open ? L('checkout') : L('preorder')) : L('closed_now')} · <span data-sum>${money(payFood())}</span></button>
   </div>`;
 }
 function cartSumHTML() {
@@ -1693,13 +1697,23 @@ function setLanguage(lang) {   // перемикач UK / EN: діє одраз�
   if (S.sheet) renderSheet(0);
 }
 
+function watchHours() {
+  let was = null;
+  setInterval(() => {
+    if (!S.menu) return;
+    if (was === null) was = isOpen();
+    if (isOpen() === was) return;
+    was = isOpen(); renderChips(); updateBar(false);
+    if (S.sheet === 'cart') { if (S.step === 'form') syncForm(); else renderSheet(0); }
+  }, 20000);
+}
+
 /* ───────── запуск ───────── */
 async function init() {
-  applyTheme(); initTelegram(); spawnEmbers(); applyStatic(); bindGlobal();
+  applyTheme(); initTelegram(); spawnEmbers(); applyStatic(); bindGlobal(); watchHours();
   try {
     const [menu, words] = await Promise.all([loadMenu(), loadWords()]);
     S.menu = menu; S.words = words;
-    if (!Q.has('pr') && menu.promos) PROMOS = readPromos(menu.promos);   // стара кнопка без акцій: показуємо розклад
   } catch (e) {
     S.failed = true;
     showLoadError();

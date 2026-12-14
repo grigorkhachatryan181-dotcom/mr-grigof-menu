@@ -281,6 +281,8 @@ h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; line
   transform: translateY(150%) scale(.94); opacity: 0; transition: transform .6s var(--spring), opacity .3s;
 }
 .cartbar.show { transform: none; opacity: 1; }
+.cartbar.off { filter: grayscale(1) brightness(.85); box-shadow: none; }
+.cartbar.off::after { display: none; }
 .cartbar.show:active { transform: scale(.98); transition-duration: .15s; }
 .cartbar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 50%, transparent 70%); transform: translateX(-130%); animation: shine 3.6s ease-in-out infinite; pointer-events: none; }
 @keyframes shine { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
